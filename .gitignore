@@ -1,0 +1,10 @@
+target/
+bin/
+__pycache__/
+*.py[cod]
+.venv/
+frontend/node_modules/
+frontend/dist/
+library.sqlite3
+library.sqlite3-*
+.DS_Store

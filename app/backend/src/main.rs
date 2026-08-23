@@ -1,0 +1,144 @@
+use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
+
+use backend::api;
+use clap::{Parser, error::ErrorKind};
+use tracing::{error, info, warn};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "source-library",
+    version,
+    about = "资料源管理后端服务",
+    override_usage = "source-library [选项]",
+    disable_help_flag = true,
+    disable_version_flag = true,
+    help_template = "{about-with-newline}\n用法：{usage}\n\n选项：\n{options}"
+)]
+struct Cli {
+    /// 后端监听的主机和端口（默认：127.0.0.1:6543）
+    #[arg(
+        short = 'a',
+        long,
+        default_value = "127.0.0.1:6543",
+        hide_default_value = true,
+        value_name = "主机:端口"
+    )]
+    addr: SocketAddr,
+
+    /// SQLite 资料库文件路径（默认：当前目录下的 library.sqlite3）
+    #[arg(short = 'd', long, value_name = "文件")]
+    database: Option<PathBuf>,
+
+    /// 显示帮助信息
+    #[arg(short = 'h', long, action = clap::ArgAction::Help)]
+    help: Option<bool>,
+
+    /// 显示版本信息
+    #[arg(short = 'V', long, action = clap::ArgAction::Version)]
+    version: Option<bool>,
+}
+
+fn parse_cli() -> Result<Cli, ExitCode> {
+    match Cli::try_parse() {
+        Ok(cli) => Ok(cli),
+        Err(error) if matches!(error.kind(), ErrorKind::DisplayHelp | ErrorKind::DisplayVersion) => {
+            if let Err(write_error) = error.print() {
+                error!("无法输出命令行信息：{write_error}");
+                return Err(ExitCode::FAILURE);
+            }
+            Err(ExitCode::SUCCESS)
+        }
+        Err(error) => {
+            let message = match error.kind() {
+                ErrorKind::UnknownArgument => "命令行中包含未知参数",
+                ErrorKind::InvalidValue | ErrorKind::ValueValidation => "命令行参数值无效",
+                ErrorKind::ArgumentConflict => "命令行参数相互冲突",
+                ErrorKind::MissingRequiredArgument => "缺少必需的命令行参数",
+                ErrorKind::TooFewValues | ErrorKind::TooManyValues | ErrorKind::WrongNumberOfValues => {
+                    "命令行参数值数量不正确"
+                }
+                _ => "命令行参数无效",
+            };
+            error!("{message}，请使用 -h 或 --help 查看用法");
+            Err(ExitCode::FAILURE)
+        }
+    }
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    tracing_subscriber::fmt()
+        .with_target(false)
+        .compact()
+        .init();
+
+    let cli = match parse_cli() {
+        Ok(cli) => cli,
+        Err(exit_code) => return exit_code,
+    };
+
+    match run(cli).await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            error!("{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn run(cli: Cli) -> Result<(), String> {
+    let database = match cli.database {
+        Some(path) => path,
+        None => std::env::current_dir()
+            .map_err(|error| format!("无法获取当前目录：{error}"))?
+            .join(backend::repository::DEFAULT_DATABASE_FILE),
+    };
+    backend::repository::LibraryRepository::new(database.clone())
+        .open()
+        .map_err(|error| format!("无法初始化资料库 {}：{error}", database.display()))?;
+    let listener = tokio::net::TcpListener::bind(cli.addr)
+        .await
+        .map_err(|error| format!("无法监听地址 {}：{error}", cli.addr))?;
+
+    info!(
+        "后端服务已启动：访问地址 http://{}，资料库文件 {}",
+        cli.addr,
+        database.display()
+    );
+    axum::serve(listener, api::router(database))
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .map_err(|error| format!("后端服务异常退出：{error}"))
+}
+
+async fn shutdown_signal() {
+    match tokio::signal::ctrl_c().await {
+        Ok(()) => info!("收到终止信号，正在关闭后端服务"),
+        Err(error) => warn!("无法监听终止信号：{error}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn command_line_defaults_are_stable() {
+        let cli = Cli::try_parse_from(["source-library"]).unwrap();
+
+        assert_eq!(cli.addr, "127.0.0.1:6543".parse().unwrap());
+        assert_eq!(cli.database, None);
+    }
+
+    #[test]
+    fn command_line_accepts_short_and_long_options() {
+        let short = Cli::try_parse_from(["source-library", "-a", "127.0.0.1:7000", "-d", "/tmp/short.sqlite3"]).unwrap();
+        let long =
+            Cli::try_parse_from(["source-library", "--addr", "127.0.0.1:8000", "--database", "/tmp/long.sqlite3"]).unwrap();
+
+        assert_eq!(short.addr, "127.0.0.1:7000".parse().unwrap());
+        assert_eq!(short.database, Some(PathBuf::from("/tmp/short.sqlite3")));
+        assert_eq!(long.addr, "127.0.0.1:8000".parse().unwrap());
+        assert_eq!(long.database, Some(PathBuf::from("/tmp/long.sqlite3")));
+    }
+}
