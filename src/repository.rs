@@ -528,9 +528,16 @@ impl LibraryRepository {
             _ => "id, title_original_text, title_original_language, title_translations",
         };
 
+        // 单集按 sort/ep 排序：标题是任意文本，按标题排会把「第10集」排到「第1集」前；
+        // 其余类型的标题是作品名，按标题（不区分大小写）排序。
+        let order_clause = match kind {
+            ItemKind::Episode => "sort, ep, id",
+            _ => "title_original_text COLLATE NOCASE, id",
+        };
+
         let sql = format!(
             "SELECT {select_columns} FROM {table}{where_sql}
-             ORDER BY title_original_text COLLATE NOCASE, id LIMIT ?{p} OFFSET ?{o}",
+             ORDER BY {order_clause} LIMIT ?{p} OFFSET ?{o}",
             p = bindings.len() + 1,
             o = bindings.len() + 2,
         );
@@ -1158,4 +1165,65 @@ fn update_item(connection: &mut Connection, _kind: ItemKind, item: &Item) -> Res
     }
     transaction.commit()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn temporary_database() -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("系统时间应晚于 UNIX 纪元")
+            .as_nanos();
+        std::env::temp_dir().join(format!("source-library-test-{}-{nanos}.db", std::process::id()))
+    }
+
+    /// 单集列表必须按 `sort`、`ep` 排序：标题是任意文本，按标题排会把「第10集」排到
+    /// 「第1集」前面（10, 11, …, 16, 1, 2, …）。
+    #[test]
+    fn episode_list_orders_by_sort_and_ep_not_title() {
+        let path = temporary_database();
+        let repository = LibraryRepository::new(path.clone());
+        repository.open().expect("应能初始化测试数据库");
+
+        let show = repository
+            .create(
+                ItemKind::Show,
+                json!({
+                    "title": { "original": { "text": "排序测试", "language": "zh-Hans" }, "translations": [] },
+                    "year": 2024,
+                }),
+            )
+            .expect("应能创建 Show");
+        let show_id = show.id();
+
+        for ep in 1..=12u32 {
+            repository
+                .create(
+                    ItemKind::Episode,
+                    json!({
+                        "show_id": show_id,
+                        "title": {
+                            "original": { "text": format!("第{ep}集"), "language": "zh-Hans" },
+                            "translations": [],
+                        },
+                        "sort": f64::from(ep),
+                        "ep": ep,
+                    }),
+                )
+                .expect("应能创建 Episode");
+        }
+
+        let page = repository
+            .list(ItemKind::Episode, Some(show_id), None, None, 1, 100)
+            .expect("应能列出单集");
+        let episodes: Vec<u32> = page.items.iter().filter_map(|item| item.ep).collect();
+        assert_eq!(episodes, (1..=12).collect::<Vec<u32>>(), "单集应按集数升序返回");
+
+        for suffix in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(PathBuf::from(format!("{}{suffix}", path.display())));
+        }
+    }
 }

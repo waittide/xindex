@@ -430,7 +430,7 @@ CREATE TABLE episode (
 CREATE INDEX IF NOT EXISTS idx_episode_show ON episode (show_id);
 ```
 
-- `title_original_text`（配合 `COLLATE NOCASE`）用于标题索引与列表排序；`title_translations` 为译名 JSON 数组，`q` 搜索对两者做不区分大小写的包含匹配（`instr(lower(...))`）。
+- `title_original_text`（配合 `COLLATE NOCASE`）用于标题索引与列表排序（Episode 列表改按 `sort`、`ep` 排序）；`title_translations` 为译名 JSON 数组，`q` 搜索对两者做不区分大小写的包含匹配（`instr(lower(...))`）。
 - `year` 是筛选列（仅 novel / movie / show 有）；`show_id` 是 episode 的归属列。
 - 每次写入在单个事务内完成：校验单条数据与跨表引用 → INSERT / UPDATE / DELETE。
 - 数据库文件默认位于当前目录 `library.db`，可用 `-d/--database` 指定。
@@ -522,7 +522,7 @@ GET    /api/stats
 GET    /api/health
 ```
 
-创建和更新接口直接接收对应的 Novel、NovelCollection、Movie、MovieCollection、Show、ShowCollection 或 Episode JSON。新建条目不能指定 `id`（携带会返回 409）；更新时 `id` 必须与 URL 一致。列表接口支持 `q`、`year`、`page` 和 `page_size` 参数（Episode 列表额外支持 `show_id` 精确筛选），并返回 `{ items, page, page_size, total }`；最大页大小为 100。`year=unknown` 筛选年份未知的条目。`items` 是列表摘要（仅含 `id`、`title`、`year`、`show_id`、`ep`、`sort`），完整条目通过 `GET /api/{type}/{id}` 获取；`q` 对原题与译名做不区分大小写的包含匹配；`year` 筛选仅对 Novel、Movie、Show 生效。列表按标题不区分大小写排序，标题相同按 ID 排序；`page` 超过总页数时收敛到最后一页。
+创建和更新接口直接接收对应的 Novel、NovelCollection、Movie、MovieCollection、Show、ShowCollection 或 Episode JSON。新建条目不能指定 `id`（携带会返回 409）；更新时 `id` 必须与 URL 一致。列表接口支持 `q`、`year`、`page` 和 `page_size` 参数（Episode 列表额外支持 `show_id` 精确筛选），并返回 `{ items, page, page_size, total }`；最大页大小为 100。`year=unknown` 筛选年份未知的条目。`items` 是列表摘要（仅含 `id`、`title`、`year`、`show_id`、`ep`、`sort`），完整条目通过 `GET /api/{type}/{id}` 获取；`q` 对原题与译名做不区分大小写的包含匹配；`year` 筛选仅对 Novel、Movie、Show 生效。列表按标题不区分大小写升序排序，标题相同按 ID 排序（Episode 例外：按 `sort`、`ep`、ID 升序）；`page` 超过总页数时收敛到最后一页。
 
 错误响应统一为：
 
