@@ -1,7 +1,7 @@
 /target
 /bin
 /web/node_modules
-/static/out
+/web/dist
 /library.db
 /library.db-*
 .DS_Store

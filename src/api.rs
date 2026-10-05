@@ -21,7 +21,7 @@ use crate::{
 };
 
 #[derive(RustEmbed)]
-#[folder = "static/out/"]
+#[folder = "web/dist/"]
 struct FrontendAssets;
 
 #[derive(Debug, Clone)]

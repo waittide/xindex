@@ -11,10 +11,6 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  build: {
-    outDir: fileURLToPath(new URL('../static/out', import.meta.url)),
-    emptyOutDir: true,
-  },
   server: {
     host: '127.0.0.1',
     proxy: {

@@ -26,8 +26,8 @@ source-library/
 │   ├── repository.rs                  # SQLite CRUD 与校验
 │   └── validation.rs                  # 单条目与引用约束
 ├── web/                               # Vue 3 静态前端
-│   └── src/
-├── static/out/                        # 前端构建产物（编译期内嵌，不提交 Git）
+│   ├── src/
+│   └── dist/                          # 构建产物（编译期内嵌，不提交 Git）
 ├── scripts/
 │   └── build-release.sh
 ├── bin/
