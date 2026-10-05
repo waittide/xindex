@@ -47,7 +47,15 @@ import ItemForm from './components/ItemForm.vue'
 import SearchableSelect from './components/SearchableSelect.vue'
 import PaginationControl from './components/PaginationControl.vue'
 import { formatDuration } from './duration'
-import { LANGUAGES, setLanguage, storedLanguage, t, type LanguageCode } from './i18n'
+import {
+  LANGUAGES,
+  episodeTypeLabel,
+  localizeLanguage,
+  setLanguage,
+  storedLanguage,
+  t,
+  type LanguageCode,
+} from './i18n'
 import { localizeTitle } from './i18n'
 import { resourceLabelKey } from './i18n'
 import type { MessageKey } from './i18n'
@@ -241,6 +249,33 @@ function errorMessage(error: unknown): string {
 /** 按用户选择语言取文本；无对应翻译时回退原始内容。 */
 function localizeText(localized: Title | null | undefined): string {
   return localizeTitle(localized, language.value)
+}
+
+// 单集详情的「所属 Show」：显示「本地化标题 [ID]」，标题读取失败时只显示 [ID]
+const episodeShowTitles = ref<Record<number, Title>>({})
+
+async function loadEpisodeShowTitle(showId: number) {
+  if (episodeShowTitles.value[showId]) return
+  try {
+    const show = (await RESOURCE_APIS.show.get(showId)) as Media
+    episodeShowTitles.value = { ...episodeShowTitles.value, [showId]: show.title }
+  } catch {
+    // 标题仅用于展示，读取失败时保留 [ID]
+  }
+}
+
+watch(
+  () => selectedEpisode.value?.show_id,
+  (showId) => {
+    if (showId) void loadEpisodeShowTitle(showId)
+  },
+  { immediate: true },
+)
+
+function showLabel(showId: number): string {
+  const title = episodeShowTitles.value[showId]
+  const name = title ? localizeText(title) : ''
+  return name ? `${name} [${showId}]` : `[${showId}]`
 }
 // 设置页：翻译接口 / 元数据获取 / 主题设置 / 语言
 const SETTINGS_TABS = [
@@ -1258,12 +1293,21 @@ onMounted(() => {
               class="view-switch"
               :class="{
                 'has-episodes': Boolean(activeResourceGroup.episodes),
+                'is-items': resource === activeResourceGroup.primary,
                 'is-collection': definition.collection,
                 'is-episodes': resource === activeResourceGroup.episodes,
               }"
               role="group"
               :aria-label="`${activeResourceGroup.label}浏览类型`"
             >
+              <button
+                v-if="activeResourceGroup.episodes"
+                :class="{ active: resource === activeResourceGroup.episodes }"
+                type="button"
+                @click="selectResource(activeResourceGroup.episodes)"
+              >
+                {{ t('episodes') }}
+              </button>
               <button
                 :class="{ active: resource === activeResourceGroup.primary }"
                 type="button"
@@ -1277,14 +1321,6 @@ onMounted(() => {
                 @click="selectResource(activeResourceGroup.collection)"
               >
                 {{ collectionSwitchLabel }}
-              </button>
-              <button
-                v-if="activeResourceGroup.episodes"
-                :class="{ active: resource === activeResourceGroup.episodes }"
-                type="button"
-                @click="selectResource(activeResourceGroup.episodes)"
-              >
-                {{ t('episodes') }}
               </button>
             </div>
             <div class="column-heading">
@@ -1463,11 +1499,16 @@ onMounted(() => {
                   <dl class="property-grid">
                     <div>
                       <dt>{{ t('originalLanguage') }}</dt>
-                      <dd>{{ selectedMedia.title.original.language }}</dd>
+                      <dd>{{ localizeLanguage(selectedMedia.title.original.language) }}</dd>
                     </div>
                     <div>
                       <dt>{{ t('workLanguages') }}</dt>
-                      <dd>{{ selectedMedia.languages.join('、') || t('notRecorded') }}</dd>
+                      <dd>
+                        {{
+                          selectedMedia.languages.map((code) => localizeLanguage(code)).join('、') ||
+                          t('notRecorded')
+                        }}
+                      </dd>
                     </div>
                     <div>
                       <dt>{{ t('translationCount') }}</dt>
@@ -1499,8 +1540,9 @@ onMounted(() => {
                       @click="viewEpisode(episode)"
                     >
                       <strong class="episode-tile__number">{{ episode.ep }}</strong>
-                      <small class="episode-tile__label">{{ t('episodeN', { n: episode.ep ?? '' }) }}</small>
-                      <small class="episode-tile__name">{{ localizeText(episode.title) }}</small>
+                      <small v-if="localizeText(episode.title)" class="episode-tile__name">{{
+                        localizeText(episode.title)
+                      }}</small>
                     </button>
                     <button
                       class="episode-tile episode-tile--add tone-accent"
@@ -1675,11 +1717,11 @@ onMounted(() => {
                   <dl class="property-grid">
                     <div>
                       <dt>{{ t('belongsShow') }}</dt>
-                      <dd>{{ selectedEpisode.show_id }}</dd>
+                      <dd>{{ showLabel(selectedEpisode.show_id) }}</dd>
                     </div>
                     <div>
                       <dt>{{ t('type') }}</dt>
-                      <dd>{{ selectedEpisode.type }}</dd>
+                      <dd>{{ episodeTypeLabel(selectedEpisode.type) }}</dd>
                     </div>
                     <div>
                       <dt>{{ t('sort') }}</dt>
@@ -2609,13 +2651,18 @@ onMounted(() => {
   box-shadow: 0 2px 6px var(--shadow);
   transition: transform 0.2s ease;
 }
-.view-switch.has-episodes::before {
-  width: calc(33.3333% - 4.5px);
-}
+/* 两段（条目 / 系列）：来源位置固定在第一格，仅有系列需要右移 */
 .view-switch.is-collection::before {
   transform: translateX(calc(100% + 3px));
 }
-.view-switch.is-episodes::before {
+/* 三段（单集 / 条目 / 系列） */
+.view-switch.has-episodes::before {
+  width: calc(33.3333% - 4.5px);
+}
+.view-switch.has-episodes.is-items::before {
+  transform: translateX(calc(100% + 3px));
+}
+.view-switch.has-episodes.is-collection::before {
   transform: translateX(calc(200% + 6px));
 }
 .view-switch button {
@@ -2868,13 +2915,7 @@ onMounted(() => {
   font-weight: 800;
   line-height: 1.1;
 }
-.episode-tile__label {
-  color: var(--text-tertiary);
-  font-size: 9px;
-  white-space: nowrap;
-}
 .episode-tile__name {
-  display: none;
   max-width: 100%;
   overflow: hidden;
   color: var(--text-secondary);
@@ -2882,12 +2923,6 @@ onMounted(() => {
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.episode-tile:hover .episode-tile__label {
-  display: none;
-}
-.episode-tile:hover .episode-tile__name {
-  display: block;
 }
 .episode-tile--add {
   border-style: dashed;

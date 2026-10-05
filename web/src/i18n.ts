@@ -92,6 +92,7 @@ const messages = {
     dead: '失效',
     statusUnknown: '未知',
     notRecorded: '未记录',
+    languageUnspecified: '未指定',
     cover: '封面',
     collectionMembers: '集合成员',
     membersCount: '{count} 个条目',
@@ -188,7 +189,6 @@ const messages = {
     noSources: '尚未记录元数据来源。',
     noUrl: '未提供地址',
     episodeDeleted: '单集已删除。',
-    episodeN: '第 {n} 集',
     mediaTracks: '音轨 {audio} · 内含字幕 {subtitle}',
     endpointRequired: '请填写接口地址。',
     dragSort: '拖拽排序',
@@ -330,6 +330,7 @@ const messages = {
     dead: '失效',
     statusUnknown: '未知',
     notRecorded: '未記錄',
+    languageUnspecified: '未指定',
     cover: '封面',
     collectionMembers: '集合成員',
     membersCount: '{count} 個條目',
@@ -424,7 +425,6 @@ const messages = {
     noSources: '尚未記錄中繼資料來源。',
     noUrl: '未提供地址',
     episodeDeleted: '單集已刪除。',
-    episodeN: '第 {n} 集',
     mediaTracks: '音軌 {audio} · 內含字幕 {subtitle}',
     endpointRequired: '請填寫接口地址。',
     dragSort: '拖拽排序',
@@ -566,6 +566,7 @@ const messages = {
     dead: '無効',
     statusUnknown: '不明',
     notRecorded: '未記録',
+    languageUnspecified: '未指定',
     cover: '表紙',
     collectionMembers: 'コレクションのメンバー',
     membersCount: '{count} 件',
@@ -660,7 +661,6 @@ const messages = {
     noSources: 'メタデータ元は未記録です。',
     noUrl: 'URL未設定',
     episodeDeleted: '各話を削除しました。',
-    episodeN: '第{n}話',
     mediaTracks: '音声 {audio} · 字幕 {subtitle}',
     endpointRequired: 'エンドポイントを入力してください。',
     dragSort: 'ドラッグで並べ替え',
@@ -802,6 +802,7 @@ const messages = {
     dead: 'Dead',
     statusUnknown: 'Unknown',
     notRecorded: 'Not recorded',
+    languageUnspecified: 'Unspecified',
     cover: 'Cover',
     collectionMembers: 'Members',
     membersCount: '{count} items',
@@ -897,7 +898,6 @@ const messages = {
     noSources: 'No metadata sources recorded yet.',
     noUrl: 'No URL provided',
     episodeDeleted: 'Episode deleted.',
-    episodeN: 'Ep. {n}',
     mediaTracks: 'Audio {audio} · Subs {subtitle}',
     endpointRequired: 'Please fill in the endpoint.',
     dragSort: 'Drag to reorder',
@@ -1040,6 +1040,7 @@ const messages = {
     dead: '무효',
     statusUnknown: '미상',
     notRecorded: '미기록',
+    languageUnspecified: '미지정',
     cover: '표지',
     collectionMembers: '컬렉션 구성원',
     membersCount: '{count} 개 항목',
@@ -1134,7 +1135,6 @@ const messages = {
     noSources: '메타데이터 출처가 아직 기록되지 않았습니다.',
     noUrl: 'URL 미제공',
     episodeDeleted: '에피소드가 삭제되었습니다.',
-    episodeN: '제{n}화',
     mediaTracks: '오디오 {audio} · 자막 {subtitle}',
     endpointRequired: '엔드포인트를 입력하세요.',
     dragSort: '드래그하여 정렬',
@@ -1237,6 +1237,37 @@ export function currentLang(): LanguageCode {
   return currentLanguage
 }
 /** 资源分类名 → 文案 key（界面分类名本地化）。 */
+/** BCP 47 语言代码 → 当前界面语言的名称（如 ja → 日语；未知代码原样返回）。 */
+export function localizeLanguage(code: string, language: LanguageCode = currentLang()): string {
+  if (!code) return ''
+  if (code === 'und') return t('languageUnspecified')
+  try {
+    return new Intl.DisplayNames([language], { type: 'language' }).of(code) ?? code
+  } catch {
+    return code
+  }
+}
+
+/** 单集类型代码（与后端 models::EpisodeType 对应）。 */
+export const EPISODE_TYPES = ['main', 'special', 'op', 'ed', 'pv', 'mad', 'other'] as const
+
+export type EpisodeTypeCode = (typeof EPISODE_TYPES)[number]
+
+const EPISODE_TYPE_KEYS: Partial<Record<EpisodeTypeCode, MessageKey>> = {
+  main: 'formMain',
+  special: 'formSpecial',
+  op: 'formOp',
+  ed: 'formEd',
+  pv: 'formPv',
+  other: 'formOther',
+}
+
+/** 单集类型代码 → 文案（main → 本篇）；MAD 等无对应文案的代码原样返回。 */
+export function episodeTypeLabel(type: string): string {
+  const key = EPISODE_TYPE_KEYS[type as EpisodeTypeCode]
+  return key ? t(key) : type
+}
+
 export function resourceLabelKey(name: string): MessageKey {
   switch (name) {
     case 'novel':
