@@ -123,18 +123,20 @@ function jump() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0;
+  gap: 6px 10px;
+  padding: 8px 0;
   color: var(--text-secondary);
 }
 .pagination-control__pages {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
 .pagination-control button,
 .pagination-control input {
-  height: 32px;
+  height: 28px;
   border: 1px solid var(--control-border);
   border-radius: 7px;
   background: var(--surface-strong);
@@ -143,8 +145,8 @@ function jump() {
   font-size: 11px;
 }
 .pagination-control button {
-  min-width: 32px;
-  padding: 0 9px;
+  min-width: 28px;
+  padding: 0 8px;
   cursor: pointer;
 }
 .pagination-control__pages button {
@@ -153,8 +155,8 @@ function jump() {
   padding: 0;
 }
 .pagination-control__pages button svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 .pagination-control button:hover:not(:disabled) {
   border-color: var(--tone);
@@ -171,13 +173,14 @@ function jump() {
   font-weight: 800;
 }
 .pagination-control__ellipsis {
-  min-width: 22px;
+  min-width: 20px;
   color: var(--muted);
   text-align: center;
 }
 .pagination-control__status {
   color: var(--text-tertiary);
   font-size: 10px;
+  line-height: 1;
   white-space: nowrap;
 }
 .pagination-control__jump {
@@ -187,11 +190,12 @@ function jump() {
   margin-left: auto;
   color: var(--text-tertiary);
   font-size: 10px;
+  line-height: 1;
   white-space: nowrap;
 }
 .pagination-control__jump input {
-  width: 62px;
-  padding: 0 8px;
+  width: 56px;
+  padding: 0 7px;
   color: var(--ink);
 }
 .pagination-control__jump button {
