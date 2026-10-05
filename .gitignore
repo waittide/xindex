@@ -1,10 +1,7 @@
-target/
-bin/
-__pycache__/
-*.py[cod]
-.venv/
-frontend/node_modules/
-frontend/dist/
-library.db
-library.db-*
+/target
+/bin
+/web/node_modules
+/static/out
+/library.db
+/library.db-*
 .DS_Store

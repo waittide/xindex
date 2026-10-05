@@ -13,7 +13,6 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/.." && pwd)"
-backend_dir="${repo_root}/app/backend"
 bin_dir="${repo_root}/bin"
 binary_name="source-library"
 
@@ -25,11 +24,11 @@ for arg in "$@"; do
     esac
 done
 
-cd "${backend_dir}"
+cd "${repo_root}"
 cargo build --release
 
 if [[ "${copy}" -eq 0 ]]; then
-    printf '跳过复制，产物保留在 %s/target/release/%s\n' "${backend_dir}" "${binary_name}"
+    printf '跳过复制，产物保留在 %s/target/release/%s\n' "${repo_root}" "${binary_name}"
     exit 0
 fi
 

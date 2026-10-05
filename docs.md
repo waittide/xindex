@@ -14,23 +14,24 @@
 
 ```text
 source-library/
-├── bin/
-│   └── source-library                 # release 二进制（由 scripts/build-release.sh 构建）
+├── Cargo.toml
+├── build.rs                           # 构建时用 bun 构建前端并嵌入
+├── rust-toolchain.toml
+├── rustfmt.toml
+├── src/                               # Rust 后端
+│   ├── main.rs                        # CLI 与服务器启动
+│   ├── api.rs                         # axum 路由与静态资源托管
+│   ├── models.rs                      # 七种数据模型
+│   ├── proxy.rs                       # 翻译与元数据搜索代理
+│   ├── repository.rs                  # SQLite CRUD 与校验
+│   └── validation.rs                  # 单条目与引用约束
+├── web/                               # Vue 3 静态前端
+│   └── src/
+├── static/out/                        # 前端构建产物（编译期内嵌，不提交 Git）
 ├── scripts/
 │   └── build-release.sh
-├── app/
-│   ├── backend/                       # Rust 后端
-│   │   ├── Cargo.toml
-│   │   ├── build.rs                   # 构建时用 bun 构建前端并嵌入
-│   │   └── src/
-│   │       ├── main.rs                # CLI 与服务器启动
-│   │       ├── api.rs                 # axum 路由
-│   │       ├── models.rs              # 七种数据模型
-│   │       ├── repository.rs          # SQLite CRUD 与校验
-│   │       └── validation.rs          # 单条目与引用约束
-│   ├── frontend/                      # Vue 3 静态前端
-│   │   ├── src/
-│   │   └── dist/                      # 构建产物，不提交 Git
+├── bin/
+│   └── source-library                 # release 二进制（由 scripts/build-release.sh 构建）
 └── docs.md
 ```
 

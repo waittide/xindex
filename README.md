@@ -58,7 +58,7 @@ source-library [选项]
 
 ```sh
 scripts/build-release.sh            # 构建 release 并复制到 bin/source-library
-scripts/build-release.sh --no-copy  # 仅构建，产物保留在 app/backend/target/release/
+scripts/build-release.sh --no-copy  # 仅构建，产物保留在 target/release/
 ```
 
 ## API 概览
@@ -120,38 +120,38 @@ GET             /api/metadata/search         元数据搜索（source: bangumi |
 
 ```text
 source-library/
-├── bin/
-│   └── source-library          # release 二进制（由 scripts/build-release.sh 构建）
+├── Cargo.toml                  # Rust 包（单一 crate，二进制名为 source-library）
+├── build.rs                    # 构建时用 bun 构建前端并嵌入
+├── rust-toolchain.toml
+├── rustfmt.toml
+├── src/                        # Rust 后端
+│   ├── main.rs                 # CLI 与服务器启动
+│   ├── api.rs                  # axum 路由与静态文件托管
+│   ├── proxy.rs                # 翻译与元数据搜索代理
+│   ├── models.rs               # 七种数据模型
+│   ├── repository.rs           # SQLite CRUD 与校验
+│   └── validation.rs           # 单条目与引用约束
+├── web/                        # Vue 3 前端
+│   └── src/
+├── static/out/                 # 前端构建产物（编译期内嵌，不提交 Git）
 ├── scripts/
 │   └── build-release.sh
-├── app/
-│   ├── backend/                # Rust 后端
-│   │   ├── Cargo.toml
-│   │   ├── build.rs            # 构建时用 bun 构建前端并嵌入
-│   │   └── src/
-│   │       ├── main.rs         # CLI 与服务器启动
-│   │       ├── api.rs          # axum 路由与静态文件托管
-│   │       ├── proxy.rs        # 翻译与元数据搜索代理
-│   │       ├── models.rs       # 七种数据模型
-│   │       ├── repository.rs   # SQLite CRUD 与校验
-│   │       └── validation.rs   # 单条目与引用约束
-│   └── frontend/               # Vue 3 前端
-│       ├── src/
-│       └── dist/               # 构建产物，不提交 Git
+├── bin/
+│   └── source-library          # release 二进制（由 scripts/build-release.sh 构建）
 ├── docs.md                     # 设计文档
-└── library.db             # 数据库（不提交 Git）
+└── library.db                  # 数据库（不提交 Git）
 ```
 
 ## 开发
 
 ```sh
-# 后端（需先构建出前端产物，或直接运行 bin/source-library）
-cd app/backend && cargo run
+# 后端（build.rs 会自动构建前端并嵌入，直接运行即可）
+cargo run
 
 # 前端（开发服务器，/api 代理到 http://127.0.0.1:6543）
-cd app/frontend && bun run dev
+cd web && bun run dev
 
 # 测试与格式化
-cd app/frontend && bun run test        # vitest
-cd app/frontend && bun run format      # oxfmt
+cd web && bun run test        # vitest
+cd web && bun run format      # oxfmt
 ```

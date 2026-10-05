@@ -1,6 +1,6 @@
 use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
 
-use backend::api;
+use source_library::api;
 use clap::{Parser, error::ErrorKind};
 use tracing::{error, info, warn};
 
@@ -91,9 +91,9 @@ async fn run(cli: Cli) -> Result<(), String> {
         Some(path) => path,
         None => std::env::current_dir()
             .map_err(|error| format!("无法获取当前目录：{error}"))?
-            .join(backend::repository::DEFAULT_DATABASE_FILE),
+            .join(source_library::repository::DEFAULT_DATABASE_FILE),
     };
-    backend::repository::LibraryRepository::new(database.clone())
+    source_library::repository::LibraryRepository::new(database.clone())
         .open()
         .map_err(|error| format!("无法初始化资料库 {}：{error}", database.display()))?;
     let listener = tokio::net::TcpListener::bind(cli.addr)
