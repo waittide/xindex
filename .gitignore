@@ -5,6 +5,6 @@ __pycache__/
 .venv/
 frontend/node_modules/
 frontend/dist/
-library.sqlite3
-library.sqlite3-*
+library.db
+library.db-*
 .DS_Store

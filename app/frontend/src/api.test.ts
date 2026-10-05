@@ -13,7 +13,7 @@ describe('API errors', () => {
       }),
     ) as typeof fetch
     try {
-      await expect(RESOURCE_APIS.novels.list()).rejects.toMatchObject({
+      await expect(RESOURCE_APIS.novel.list()).rejects.toMatchObject({
         status: 502,
         message: '<html><title>Bad Gateway</title></html>',
       })

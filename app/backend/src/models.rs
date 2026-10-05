@@ -389,15 +389,15 @@ impl Item {
         }
     }
 
-    pub fn display_name(&self) -> &str {
+    pub fn title(&self) -> &Title {
         match self {
-            Self::Novel(item) => &item.title.original.text,
-            Self::NovelCollection(item) => &item.title.original.text,
-            Self::Movie(item) => &item.title.original.text,
-            Self::MovieCollection(item) => &item.title.original.text,
-            Self::Show(item) => &item.title.original.text,
-            Self::ShowCollection(item) => &item.title.original.text,
-            Self::Episode(item) => &item.title.original.text,
+            Self::Novel(item) => &item.title,
+            Self::NovelCollection(item) => &item.title,
+            Self::Movie(item) => &item.title,
+            Self::MovieCollection(item) => &item.title,
+            Self::Show(item) => &item.title,
+            Self::ShowCollection(item) => &item.title,
+            Self::Episode(item) => &item.title,
         }
     }
 

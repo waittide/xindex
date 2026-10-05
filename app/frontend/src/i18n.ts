@@ -1,4 +1,13 @@
-/** 界面 i18n：语言选项、文案字典与 t() 函数。 */
+
+/** 按指定语言取本地化文本；无对应翻译时回退原始内容。 */
+export function localizeTitle(
+  localized: { original: { text: string; language: string }; translations: { text: string; language: string }[] } | null | undefined,
+  language: LanguageCode = currentLang(),
+): string {
+  if (!localized) return ''
+  const match = localized.translations.find((translation) => translation.language === language)
+  return match?.text ?? localized.original.text
+}
 
 export const LANGUAGES = [
   { value: 'zh-Hans', label: '简体中文' },
@@ -1230,19 +1239,19 @@ export function currentLang(): LanguageCode {
 /** 资源分类名 → 文案 key（界面分类名本地化）。 */
 export function resourceLabelKey(name: string): MessageKey {
   switch (name) {
-    case 'novels':
+    case 'novel':
       return 'novels'
-    case 'novelCollections':
+    case 'novelCollection':
       return 'novelCollections'
-    case 'movies':
+    case 'movie':
       return 'movies'
-    case 'movieCollections':
+    case 'movieCollection':
       return 'movieCollections'
-    case 'shows':
+    case 'show':
       return 'shows'
-    case 'showCollections':
+    case 'showCollection':
       return 'showCollections'
-    case 'episodes':
+    case 'episode':
       return 'episodes'
     default:
       return 'items'

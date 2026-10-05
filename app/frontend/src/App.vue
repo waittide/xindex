@@ -48,6 +48,7 @@ import SearchableSelect from './components/SearchableSelect.vue'
 import PaginationControl from './components/PaginationControl.vue'
 import { formatDuration } from './duration'
 import { LANGUAGES, setLanguage, storedLanguage, t, type LanguageCode } from './i18n'
+import { localizeTitle } from './i18n'
 import { resourceLabelKey } from './i18n'
 import type { MessageKey } from './i18n'
 import type {
@@ -77,7 +78,7 @@ function isResourceName(value: string): value is ResourceName {
   return value in RESOURCES
 }
 
-const resource = ref<ResourceName>('novels')
+const resource = ref<ResourceName>('show')
 const items = ref<ItemSummary[]>([])
 const itemPage = ref(1)
 const itemTotal = ref(0)
@@ -116,7 +117,7 @@ watch(
     if (route.path === '/settings') return
     if (!isResourceName(name)) {
       // 初始导航未完成时 route 处于 START_LOCATION（空参数），等导航完成后 watch 会再次触发
-      if (route.matched.length > 0) void router.replace('/shows')
+      if (route.matched.length > 0) void router.replace('/show')
       return
     }
     const id = rawId != null ? Number(rawId) : null
@@ -151,24 +152,22 @@ const definitionLabel = computed(() => {
   return t(resourceLabelKey(resource.value))
 })
 function groupLabel(group: ResourceGroup): string {
-  return t(
-    group.primary === 'novels' ? 'novels' : group.primary === 'movies' ? 'movies' : 'shows',
-  )
+  return t(resourceLabelKey(group.primary))
 }
 const collectionMemberCount = computed(() =>
   selectedCollectionGroups.value.reduce((total, [, ids]) => total + ids.length, 0),
 )
 const collectionSwitchLabel = computed(() => {
   void language.value
-  return activeResourceGroup.value.collection === 'novelCollections'
+  return activeResourceGroup.value.collection === 'novelCollection'
     ? t('collections')
     : t('series')
 })
 const groupLabelKey = computed<MessageKey>(() => {
   switch (resource.value) {
-    case 'novelCollections':
+    case 'novelCollection':
       return 'volume'
-    case 'movieCollections':
+    case 'movieCollection':
       return 'installment'
     default:
       return 'season'
@@ -185,15 +184,15 @@ const activeResourceGroup = computed(
 )
 
 const selectedNovel = computed(() =>
-  resource.value === 'novels' && selected.value ? (selected.value as Novel) : null,
+  resource.value === 'novel' && selected.value ? (selected.value as Novel) : null,
 )
 const selectedMedia = computed(() =>
-  (resource.value === 'movies' || resource.value === 'shows') && selected.value
+  (resource.value === 'movie' || resource.value === 'show') && selected.value
     ? (selected.value as Media)
     : null,
 )
 const selectedEpisode = computed(() =>
-  resource.value === 'episodes' && selected.value ? (selected.value as Episode) : null,
+  resource.value === 'episode' && selected.value ? (selected.value as Episode) : null,
 )
 const selectedCollection = computed(() =>
   definition.value.collection && selected.value
@@ -203,9 +202,9 @@ const selectedCollection = computed(() =>
 const selectedCollectionGroups = computed(() => {
   if (!selectedCollection.value) return []
   let groups: Record<string, number[]>
-  if (resource.value === 'novelCollections') {
+  if (resource.value === 'novelCollection') {
     groups = (selectedCollection.value as NovelCollection).volumes
-  } else if (resource.value === 'movieCollections') {
+  } else if (resource.value === 'movieCollection') {
     groups = (selectedCollection.value as MovieCollection).installments
   } else {
     groups = (selectedCollection.value as ShowCollection).seasons
@@ -241,11 +240,7 @@ function errorMessage(error: unknown): string {
 }
 /** 按用户选择语言取文本；无对应翻译时回退原始内容。 */
 function localizeText(localized: Title | null | undefined): string {
-  if (!localized) return ''
-  const match = localized.translations.find(
-    (translation) => translation.language === language.value,
-  )
-  return match?.text ?? localized.original.text
+  return localizeTitle(localized, language.value)
 }
 // 设置页：翻译接口 / 元数据获取 / 主题设置 / 语言
 const SETTINGS_TABS = [
@@ -475,7 +470,7 @@ async function loadDetail(id: number) {
     const record = await RESOURCE_APIS[currentResource].get(id)
     if (resource.value !== currentResource) return
     selected.value = record
-    if (currentResource === 'shows') {
+    if (currentResource === 'show') {
       await loadShowEpisodes(id)
     } else {
       showEpisodes.value = []
@@ -613,24 +608,24 @@ async function openEditor(initial?: LibraryModel, forResource: ResourceName = re
 }
 
 async function openEpisodeEditor() {
-  if (resource.value !== 'shows' || !selected.value) return
+  if (resource.value !== 'show' || !selected.value) return
   editorDefaultShowId.value = selected.value.id
-  await openEditor(undefined, 'episodes')
+  await openEditor(undefined, 'episode')
 }
 
 function viewEpisode(summary: ItemSummary) {
-  void router.push(`/episodes/${summary.id}`)
+  void router.push(`/episode/${summary.id}`)
 }
 
 async function loadShowEpisodes(showId: number) {
   showEpisodesLoading.value = true
   try {
-    const result = await RESOURCE_APIS.episodes.list({ showId, pageSize: 100 })
-    if (resource.value !== 'shows' || selected.value?.id !== showId) return
+    const result = await RESOURCE_APIS.episode.list({ showId, pageSize: 100 })
+    if (resource.value !== 'show' || selected.value?.id !== showId) return
     showEpisodes.value = result.items
     showEpisodesTotal.value = result.total
   } catch (error) {
-    if (resource.value === 'shows' && selected.value?.id === showId) {
+    if (resource.value === 'show' && selected.value?.id === showId) {
       showEpisodes.value = []
       showEpisodesTotal.value = 0
       notify('error', t('episodeLoadFailed', { message: errorMessage(error) }))
@@ -641,13 +636,13 @@ async function loadShowEpisodes(showId: number) {
 }
 
 async function deleteEpisode(episode: ItemSummary) {
-  if (!window.confirm(`t('episodeDeleteConfirm', { name: episode.display_name, id: episode.id })`)) return
+  if (!window.confirm(t('episodeDeleteConfirm', { name: localizeText(episode.title), id: episode.id }))) return
   const showId = selected.value?.id
   mutating.value = true
   try {
-    await RESOURCE_APIS.episodes.delete(episode.id)
+    await RESOURCE_APIS.episode.delete(episode.id)
     await refreshStats()
-    if (showId && resource.value === 'shows') await loadShowEpisodes(showId)
+    if (showId && resource.value === 'show') await loadShowEpisodes(showId)
     notify('success', t('episodeDeleted'))
   } catch (error) {
     notify('error', t('deleteFailed', { message: errorMessage(error) }))
@@ -683,7 +678,7 @@ async function saveItem(payload: unknown) {
         await router.push(target)
       }
       await refreshItems()
-    } else if (savedResource === 'episodes' && resource.value === 'shows') {
+    } else if (savedResource === 'episode' && resource.value === 'show') {
       // 从 Show 详情添加单集：留在当前页刷新单集
       await refreshItems()
       const showId = Number(route.params.id)
@@ -716,7 +711,8 @@ async function deleteSelected() {
 }
 
 function memberName(id: number): string {
-  return members.value.find((item) => item.id === id)?.display_name ?? String(id)
+  const member = members.value.find((item) => item.id === id)
+  return member ? localizeText(member.title) : String(id)
 }
 
 onMounted(() => {
@@ -763,7 +759,7 @@ onMounted(() => {
         <button
           class="sidebar-footer__entry"
           type="button"
-          @click="router.push('/shows')"
+          @click="router.push('/show')"
         >
           <span>{{ t('allItems') }}</span>
           <strong>{{ stats?.total ?? '—' }}</strong>
@@ -1314,15 +1310,15 @@ onMounted(() => {
                 type="button"
                 @click="selectItem(item)"
               >
-                <span class="item-avatar">{{ item.display_name.slice(0, 1).toUpperCase() }}</span>
+                <span class="item-avatar">{{ localizeText(item.title).slice(0, 1).toUpperCase() }}</span>
                 <span class="item-copy">
-                  <strong>{{ item.display_name }}</strong>
+                  <strong>{{ localizeText(item.title) }}</strong>
                   <small
                     ><code>{{ item.id }}</code
                     ><template v-if="!definition.collection">
                       ·
                       {{
-                        resource === 'episodes'
+                        resource === 'episode'
                           ? t('episodeOfShow', { id: item.show_id ?? '' })
                           : item.year ?? t('yearUnknown')
                       }}</template
@@ -1362,7 +1358,7 @@ onMounted(() => {
                   <div class="detail-meta">
                     <span v-if="!definition.collection">{{ selectedYear ?? t('yearUnknown') }}</span>
                     <span v-if="selectedNsfw" class="meta-badge">R18</span>
-                    <span v-if="resource === 'shows'">{{ showEpisodesLoading ? '…' : t('episodesCount', { count: showEpisodesTotal }) }}</span>
+                    <span v-if="resource === 'show'">{{ showEpisodesLoading ? '…' : t('episodesCount', { count: showEpisodesTotal }) }}</span>
                   </div>
                 </div>
                 <div class="detail-actions">
@@ -1488,7 +1484,7 @@ onMounted(() => {
                   </dl>
 
                 </section>
-                <section v-if="resource === 'shows'" class="detail-section">
+                <section v-if="resource === 'show'" class="detail-section">
                   <div class="section-title-row">
                     <h3>{{ t('episodes') }}</h3>
                     <span>{{ t('episodesCount', { count: showEpisodesTotal }) }}</span>
@@ -1504,7 +1500,7 @@ onMounted(() => {
                     >
                       <strong class="episode-tile__number">{{ episode.ep }}</strong>
                       <small class="episode-tile__label">{{ t('episodeN', { n: episode.ep ?? '' }) }}</small>
-                      <small class="episode-tile__name">{{ episode.display_name }}</small>
+                      <small class="episode-tile__name">{{ localizeText(episode.title) }}</small>
                     </button>
                     <button
                       class="episode-tile episode-tile--add tone-accent"

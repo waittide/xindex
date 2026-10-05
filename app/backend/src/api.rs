@@ -41,6 +41,64 @@ impl AppState {
 
 pub fn router(database_path: PathBuf) -> Router {
     Router::new()
+        .route("/api/novel", get(list_typed::<Novel>).post(create_typed::<Novel>))
+        .route(
+            "/api/novel/{id}",
+            get(get_typed::<Novel>)
+                .put(update_typed::<Novel>)
+                .delete(delete_typed::<Novel>),
+        )
+        .route(
+            "/api/novel-collection",
+            get(list_typed::<NovelCollection>).post(create_typed::<NovelCollection>),
+        )
+        .route(
+            "/api/novel-collection/{id}",
+            get(get_typed::<NovelCollection>)
+                .put(update_typed::<NovelCollection>)
+                .delete(delete_typed::<NovelCollection>),
+        )
+        .route("/api/movie", get(list_typed::<Movie>).post(create_typed::<Movie>))
+        .route(
+            "/api/movie/{id}",
+            get(get_typed::<Movie>)
+                .put(update_typed::<Movie>)
+                .delete(delete_typed::<Movie>),
+        )
+        .route(
+            "/api/movie-collection",
+            get(list_typed::<MovieCollection>).post(create_typed::<MovieCollection>),
+        )
+        .route(
+            "/api/movie-collection/{id}",
+            get(get_typed::<MovieCollection>)
+                .put(update_typed::<MovieCollection>)
+                .delete(delete_typed::<MovieCollection>),
+        )
+        .route("/api/show", get(list_typed::<Show>).post(create_typed::<Show>))
+        .route(
+            "/api/show/{id}",
+            get(get_typed::<Show>)
+                .put(update_typed::<Show>)
+                .delete(delete_typed::<Show>),
+        )
+        .route(
+            "/api/show-collection",
+            get(list_typed::<ShowCollection>).post(create_typed::<ShowCollection>),
+        )
+        .route(
+            "/api/show-collection/{id}",
+            get(get_typed::<ShowCollection>)
+                .put(update_typed::<ShowCollection>)
+                .delete(delete_typed::<ShowCollection>),
+        )
+        .route("/api/episode", get(list_typed::<Episode>).post(create_typed::<Episode>))
+        .route(
+            "/api/episode/{id}",
+            get(get_typed::<Episode>)
+                .put(update_typed::<Episode>)
+                .delete(delete_typed::<Episode>),
+        )
         .route("/api/novels", get(list_typed::<Novel>).post(create_typed::<Novel>))
         .route(
             "/api/novels/{id}",
@@ -278,10 +336,6 @@ impl From<RepositoryError> for ApiError {
     fn from(error: RepositoryError) -> Self {
         match error {
             RepositoryError::InvalidPayload(_) => Self::new(StatusCode::BAD_REQUEST, "请求数据不符合条目格式"),
-            RepositoryError::InvalidRepository(errors) => {
-                Self::new(StatusCode::CONFLICT, "资料库必须通过校验后才能修改")
-                    .with_details(json!({ "errors": errors }))
-            }
             RepositoryError::InvalidMutation(errors) => {
                 Self::new(StatusCode::UNPROCESSABLE_ENTITY, "本次操作会破坏资料库约束")
                     .with_details(json!({ "errors": errors }))

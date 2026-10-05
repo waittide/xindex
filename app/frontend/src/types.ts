@@ -125,7 +125,8 @@ export interface ItemSummary {
   id: number
   year: number | null
   show_id: number | null
-  display_name: string
+  /** 结构化标题（original + translations），供按用户语言本地化显示 */
+  title: Title
   /** 单集的集数（仅 episode 有值） */
   ep?: number
   /** 单集的排序值（仅 episode 有值） */
@@ -150,13 +151,13 @@ export interface DeleteResult {
 }
 
 export const RESOURCE_NAMES = [
-  'novels',
-  'novelCollections',
-  'movies',
-  'movieCollections',
-  'shows',
-  'showCollections',
-  'episodes',
+  'novel',
+  'novelCollection',
+  'movie',
+  'movieCollection',
+  'show',
+  'showCollection',
+  'episode',
 ] as const
 
 export type ResourceName = (typeof RESOURCE_NAMES)[number]
@@ -170,14 +171,14 @@ export interface ResourceGroup {
 }
 
 export const RESOURCE_GROUPS: ResourceGroup[] = [
-  { label: '小说', primary: 'novels', collection: 'novelCollections', collectionLabel: '集合' },
-  { label: '电影', primary: 'movies', collection: 'movieCollections', collectionLabel: '系列' },
+  { label: '小说', primary: 'novel', collection: 'novelCollection', collectionLabel: '集合' },
+  { label: '电影', primary: 'movie', collection: 'movieCollection', collectionLabel: '系列' },
   {
     label: '剧集',
-    primary: 'shows',
-    collection: 'showCollections',
+    primary: 'show',
+    collection: 'showCollection',
     collectionLabel: '系列',
-    episodes: 'episodes',
+    episodes: 'episode',
   },
 ]
 
@@ -191,53 +192,53 @@ export interface ResourceDefinition {
 }
 
 export const RESOURCES: Record<ResourceName, ResourceDefinition> = {
-  novels: {
+  novel: {
     label: '小说',
     singular: '小说',
     statsKey: 'novel',
     collection: false,
   },
-  novelCollections: {
+  novelCollection: {
     label: '小说集合',
     singular: '小说集合',
     statsKey: 'novel_collection',
     collection: true,
-    memberResource: 'novels',
+    memberResource: 'novel',
     groupLabel: '卷号',
   },
-  movies: {
+  movie: {
     label: '电影',
     singular: '电影',
     statsKey: 'movie',
     collection: false,
   },
-  movieCollections: {
+  movieCollection: {
     label: '电影系列',
     singular: '电影系列',
     statsKey: 'movie_collection',
     collection: true,
-    memberResource: 'movies',
+    memberResource: 'movie',
     groupLabel: '作品编号',
   },
-  shows: {
+  show: {
     label: '剧集',
     singular: '剧集',
     statsKey: 'show',
     collection: false,
   },
-  showCollections: {
+  showCollection: {
     label: '剧集系列',
     singular: '剧集系列',
     statsKey: 'show_collection',
     collection: true,
-    memberResource: 'shows',
+    memberResource: 'show',
     groupLabel: '季号',
   },
-  episodes: {
+  episode: {
     label: '单集',
     singular: '单集',
     statsKey: 'episode',
     collection: false,
-    memberResource: 'shows',
+    memberResource: 'show',
   },
 }

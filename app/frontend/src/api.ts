@@ -118,13 +118,13 @@ function resourceApi<T extends LibraryModel>(endpoint: string): ResourceApi<T> {
 }
 
 export const RESOURCE_APIS: Record<ResourceName, ResourceApi<LibraryModel>> = {
-  novels: resourceApi('/api/novels'),
-  novelCollections: resourceApi('/api/novel-collections'),
-  movies: resourceApi('/api/movies'),
-  movieCollections: resourceApi('/api/movie-collections'),
-  shows: resourceApi('/api/shows'),
-  showCollections: resourceApi('/api/show-collections'),
-  episodes: resourceApi('/api/episodes'),
+  novel: resourceApi('/api/novel'),
+  novelCollection: resourceApi('/api/novel-collection'),
+  movie: resourceApi('/api/movie'),
+  movieCollection: resourceApi('/api/movie-collection'),
+  show: resourceApi('/api/show'),
+  showCollection: resourceApi('/api/show-collection'),
+  episode: resourceApi('/api/episode'),
 }
 
 export function getStats(): Promise<Stats> {

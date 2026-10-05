@@ -25,7 +25,7 @@ struct Cli {
     )]
     addr: SocketAddr,
 
-    /// SQLite 资料库文件路径（默认：当前目录下的 library.sqlite3）
+    /// SQLite 资料库文件路径（默认：当前目录下的 library.db）
     #[arg(short = 'd', long, value_name = "文件")]
     database: Option<PathBuf>,
 

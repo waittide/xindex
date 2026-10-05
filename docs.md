@@ -6,7 +6,7 @@
 
 设计原则：
 
-- `library.sqlite3` 是唯一事实源；不保存任何 JSON 文件或条目目录。
+- `library.db` 是唯一事实源；不保存任何 JSON 文件或条目目录。
 - ID 为全局自增正整数，删除后不复用；集合通过 ID 引用成员。
 - 服务默认只监听 `127.0.0.1`，按本机单用户模式运行。
 
@@ -54,9 +54,10 @@ source-library/
 
 ## 4. ID
 
-- 七种类型共享同一个自增 ID 空间（单表 `items`），全局唯一。
-- 从 1 开始递增；已删除的 ID 不复用。
-- 新建条目不能指定 ID，由数据库自动分配。
+- 七种类型各有独立的 ID 空间：每类一张表，ID 由 SQLite `AUTOINCREMENT` 分配。
+- 从 1 开始递增；删除后该类型内的 ID 不复用。
+- 不同类型之间 ID 可能相同（例如 Movie 与 Show 都可能存在 ID 1），引用校验只在对应类型的表内进行。
+- 新建条目不能指定 ID，由数据库自动分配；新建请求携带 `id` 会被拒绝（409 Conflict）。
 - URL 路由与引用校验均按数值处理。
 
 ## 5. 通用数据约定
@@ -280,7 +281,23 @@ Show 下的单集，通过 `show_id` 归属 Show：
 - `airdate` 播出日期，可空。
 - `duration` 时长，单位秒，整数，`null` 表示未知。
 - `summary` 与 `title` 同构，`null` 表示无简介。
-- `downloads` 复用媒体下载结构。
+- `downloads` 复用媒体下载结构（MediaDownload）：
+
+```json
+{
+  "type": "tg",
+  "url": "https://t.me/...",
+  "label": null,
+  "status": "active",
+  "audio_languages": ["ja"],
+  "subtitle_languages": ["zh-Hans"],
+  "note": null
+}
+```
+
+  - `type`、`url`、`status` 必填；`label`、`note` 可空。
+  - `audio_languages`、`subtitle_languages` 缺省为空数组，元素须为 BCP 47 语言标签。
+  - 与 NovelDownload 的区别：媒体下载**没有** `format` 字段，但含音轨/字幕语言数组；NovelDownload 有 `format`、无语言数组。
 
 Episode 不参与集合；删除 Show 前必须先删除其全部 Episode（否则 422）。
 
@@ -360,62 +377,106 @@ flowchart TD
 - 集合不能引用其他集合。
 - 所有引用 ID 必须存在。
 - 同一个条目在同一个集合内不能重复。
-- 同一个条目最多属于一个同类型集合。
+- 同一个条目最多属于一个同类型集合（后端当前不校验该约束，由调用方维护）。
 - 删除被引用条目前，必须先从集合中移除引用。
 - Episode 的 `show_id` 必须引用存在的 Show；删除 Show 前必须先删除其全部 Episode。
 
 ## 15. 数据库 Schema
 
-```sql
-CREATE TABLE items (
-    id INTEGER PRIMARY KEY,          -- 全局自增 ID，写入时显式指定
-    kind TEXT NOT NULL,              -- novel / novel_collection / movie / movie_collection / show / show_collection / episode
-    year INTEGER,                    -- 提取列，用于年份筛选
-    show_id INTEGER,                 -- 提取列，仅 episode 非空，用于按 Show 筛选
-    display_name TEXT NOT NULL,      -- 提取列，用于列表排序
-    search_text TEXT NOT NULL,       -- 提取列，用于 q 搜索
-    payload TEXT NOT NULL            -- 完整条目 JSON（含 id）
-);
+每类数据一张表（表名为单数：`novel` / `novel_collection` / `movie` / `movie_collection` / `show` / `show_collection` / `episode`），条目 JSON 展开为列存储：
 
-CREATE TABLE meta (
-    key TEXT PRIMARY KEY,            -- 'next_id'：下一个待分配的 ID
-    value INTEGER NOT NULL
+```sql
+-- 通用结构：标题三列 + 业务列 + JSON 列
+CREATE TABLE novel (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title_original_text TEXT NOT NULL,
+    title_original_language TEXT NOT NULL,
+    title_translations TEXT NOT NULL DEFAULT '[]',
+    nsfw INTEGER NOT NULL DEFAULT 0,
+    year INTEGER,
+    authors TEXT NOT NULL DEFAULT '[]',
+    platforms TEXT NOT NULL DEFAULT '[]',
+    summary_original_text TEXT,
+    summary_original_language TEXT,
+    summary_translations TEXT NOT NULL DEFAULT '[]',
+    downloads TEXT NOT NULL DEFAULT '[]'
 );
+CREATE INDEX IF NOT EXISTS idx_novel_year ON novel (year);
+CREATE INDEX IF NOT EXISTS idx_novel_title ON novel (title_original_text COLLATE NOCASE);
+
+-- novel_collection / movie_collection / show_collection 同构：
+--   id, title_original_text, title_original_language, title_translations, nsfw,
+--   summary_original_text, summary_original_language, summary_translations,
+--   volumes / installments / seasons TEXT NOT NULL DEFAULT '{}'
+
+-- movie / show 同构，额外业务列：
+--   year, languages, platform, date, images, tags, metadata_sources, downloads
+
+CREATE TABLE episode (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    show_id INTEGER NOT NULL,
+    title_original_text TEXT NOT NULL,
+    title_original_language TEXT NOT NULL,
+    title_translations TEXT NOT NULL DEFAULT '[]',
+    nsfw INTEGER NOT NULL DEFAULT 0,
+    type TEXT NOT NULL DEFAULT 'main',
+    sort REAL NOT NULL DEFAULT 0,
+    ep INTEGER NOT NULL DEFAULT 0,
+    airdate TEXT,
+    duration INTEGER,
+    summary_original_text TEXT,
+    summary_original_language TEXT,
+    summary_translations TEXT NOT NULL DEFAULT '[]',
+    downloads TEXT NOT NULL DEFAULT '[]',
+    FOREIGN KEY (show_id) REFERENCES show(id) ON DELETE RESTRICT
+);
+CREATE INDEX IF NOT EXISTS idx_episode_show ON episode (show_id);
 ```
 
-- `payload` 是唯一事实内容；`year`、`display_name`、`search_text` 是写入时同步的派生列，便于 SQL 筛选与排序。
-- `next_id` 保证删除条目后 ID 不复用。
-- 每次写入在单个事务内完成：校验全库 → 应用变更 → 重写 `items` 表 → 更新 `next_id`。
-- 数据库文件默认位于当前目录 `library.sqlite3`，可用 `-d/--database` 指定。
+- `title_original_text`（配合 `COLLATE NOCASE`）用于标题索引与列表排序；`title_translations` 为译名 JSON 数组，`q` 搜索对两者做不区分大小写的包含匹配（`instr(lower(...))`）。
+- `year` 是筛选列（仅 novel / movie / show 有）；`show_id` 是 episode 的归属列。
+- 每次写入在单个事务内完成：校验单条数据与跨表引用 → INSERT / UPDATE / DELETE。
+- 数据库文件默认位于当前目录 `library.db`，可用 `-d/--database` 指定。
 - 数据库文件不提交 Git（见 `.gitignore`）。
 
 ## 16. 写入约束
 
-每次新增、编辑和删除操作都会在提交前检查以下约束，违反任何一条都会被拒绝（HTTP 422，`details.errors` 携带具体问题）：
+新增、编辑和删除操作都会在提交前检查以下约束，违反数据约束返回 HTTP 422，`details.errors` 携带具体问题：
 
-1. 所有 `payload` 能按其类型对应的模型解析。
-2. ID 为正整数且全局唯一（数据库主键保证）。
+1. 所有条目 JSON 能按其类型对应的模型解析（解析失败返回 400）。
+2. ID 为正整数，且在该类型表内唯一（数据库主键保证）。
 3. 年份在 1 至 9999 之间，`null` 表示未知。
 4. 集合引用存在且类型正确。
-5. 同一条目不会属于多个同类型集合。
-6. 集合编号和数组顺序结构合法。
-7. Episode 的 `show_id` 引用存在且类型为 Show。
-8. 下载 URL Scheme 合法。
-9. 同一条目中不存在完全重复的下载 URL。
-10. 语言代码满足约定格式。
-11. `nsfw` 为布尔值，缺省 `false`；`true` 表示该条目为成人内容。
+5. 集合编号键为无前导零的非负整数字符串；每个编号对应非空 ID 数组；组内 ID 无重复、无 0。
+6. Episode 的 `show_id` 引用存在且类型为 Show。
+7. 下载 URL 协议合法，仅支持 `http`、`https`、`magnet`、`tg`。
+8. 同一条目中不存在完全重复的下载 URL。
+9. 语言代码满足 BCP 47 约定格式（主语言 2–8 位字母，子标签 1–8 位字母数字，如 `zh-Hans`、`und`；`zh_Hans` 无效）。
+10. `nsfw` 为布尔值，缺省 `false`；`true` 表示该条目为成人内容。
+11. 图片 URL 必须是 `http`/`https`；`authors`、`tags[]`、`platform.name`、`metadata_sources[].provider/id` 等文本字段非空。
+12. `sort` 必须为非负有限数字；`ep` 为非负整数。
+
+其余非校验型错误：
+
+- 新建请求携带 `id`、更新请求的 `id` 与 URL 不一致 → 409 Conflict。
+- 请求 JSON 字段缺失、类型错误或含未知字段 → 400 Bad Request。
+- 删除仍被 Episode 或集合引用的条目 → 422。
+- 对不存在的 ID 执行 GET / PUT / DELETE → 404。
+
+注：约定"同一个条目最多属于一个同类型集合"，后端当前不校验，由调用方（前端 / 脚本）维护。
 
 ## 18. 写入流程
 
-1. Vue 前端提交 JSON 请求。
+1. 调用方（前端或脚本）提交条目 JSON。
 2. Rust 后端根据 API 路径选择数据模型。
-3. 校验单条数据和全库引用关系。
-4. 新建条目时分配下一个自增 ID；新建不允许携带 `id`。
-5. 在同一 SQLite 事务内重写 `items` 表并推进 `next_id`。
+3. 校验单条数据（模型解析 + 字段约束）与跨表引用（集合成员、Episode 的 `show_id`）。
+4. 新建条目时由 SQLite `AUTOINCREMENT` 分配 ID；新建请求携带 `id` 会被拒绝（409）。
+5. 在同一 SQLite 事务内完成单表 INSERT / UPDATE / DELETE，返回完整条目。
 
 ## 19. Rust API 与 Vue 前端
 
-API 按数据模型划分为七组独立资源；请求与响应均为条目 JSON，不含 `kind` 或 `type`：
+API 按数据模型划分为七组独立资源；资源类型由路径确定，条目 JSON 不含 `kind` 字段（Episode 的 `type` 是集类型，保留）：
+> 后端同时注册单数路径别名（`/api/novel`、`/api/show`、`/api/episode` 等），与下列复数路径行为一致。
 
 ```text
 GET    /api/novels
@@ -464,7 +525,7 @@ GET    /api/stats
 GET    /api/health
 ```
 
-创建和更新接口直接接收对应的 Novel、NovelCollection、Movie、MovieCollection、Show、ShowCollection 或 Episode JSON。新建条目不能指定 `id`；更新时 `id` 必须与 URL 一致。列表接口支持 `q`、`year`、`page` 和 `page_size` 参数（Episode 列表额外支持 `show_id` 精确筛选），并返回 `{ items, page, page_size, total }`；最大页大小为 100。`year=unknown` 筛选年份未知的条目。
+创建和更新接口直接接收对应的 Novel、NovelCollection、Movie、MovieCollection、Show、ShowCollection 或 Episode JSON。新建条目不能指定 `id`（携带会返回 409）；更新时 `id` 必须与 URL 一致。列表接口支持 `q`、`year`、`page` 和 `page_size` 参数（Episode 列表额外支持 `show_id` 精确筛选），并返回 `{ items, page, page_size, total }`；最大页大小为 100。`year=unknown` 筛选年份未知的条目。`items` 是列表摘要（仅含 `id`、`title`、`year`、`show_id`、`ep`、`sort`），完整条目通过 `GET /api/{type}/{id}` 获取；`q` 对原题与译名做不区分大小写的包含匹配；`year` 筛选仅对 Novel、Movie、Show 生效。列表按标题不区分大小写排序，标题相同按 ID 排序；`page` 超过总页数时收敛到最后一页。
 
 错误响应统一为：
 
@@ -490,14 +551,56 @@ Vue 前端负责：
 
 Vue 构建结果为纯静态文件，由 Rust 后端嵌入静态文件进行托管。
 
-## 20. 使用
+## 20. 外部服务代理
+
+### POST /api/translate
+
+请求体：
+
+```json
+{
+  "provider": "google2",
+  "text": "こんにちは",
+  "target": "zh-Hans",
+  "source": "ja",
+  "endpoint": null,
+  "key": null,
+  "model": null
+}
+```
+
+响应：`{ "text": "译文" }`。
+
+- `provider`：`google2`（免密钥，源语言固定 auto）/ `mymemory`（免密钥，必须提供 `source`）/ `openai`（需 `key`，`endpoint` 默认 `https://api.openai.com/v1`，`model` 默认 `gpt-4o-mini`）/ `deepl`（需 `key`，`endpoint` 默认 `https://api-free.deepl.com`）。
+- 目标语言映射：`zh-Hans` → `zh-CN` / `ZH-HANS`，`zh-Hant` → `zh-TW` / `ZH-HANT`。
+
+### GET /api/metadata/search
+
+查询参数：`source` 必填（`bangumi` | `tmdb`）；`keyword` 搜索关键词；`id` 按条目 ID 直接拉取详情（`keyword` 与 `id` 至少提供一个）；`endpoint` 覆盖默认 API 地址；`key` API Key（TMDB 必需，Bangumi 可选）。
+
+响应：`{ "items": [MetadataCandidate] }`，候选字段：
+
+| 字段 | 说明 |
+|---|---|
+| `source_id` | 外部条目 ID |
+| `title` | 主标题（Bangumi 原名；TMDB 本地化标题） |
+| `title_cn` | Bangumi `name_cn`；TMDB `original_title` / `original_name`（原题） |
+| `date` | Bangumi `date`；TMDB `release_date` / `first_air_date` |
+| `summary` | 简介 |
+| `image` | 封面（TMDB 为 w185 海报 URL） |
+| `url` | 详情页 URL |
+
+- Bangumi 默认 endpoint `https://api.bgm.tv`，搜索取前 8 条；按 `id` 拉取详情。
+- TMDB 默认 endpoint `https://api.themoviedb.org/3`，搜索走 `/search/multi`（含电影与剧集，`include_adult=true`，`language=zh-CN`）；按 `id` 拉详情时先试 movie，404 再试 tv。
+
+## 21. 使用
 
 ```sh
-# 在仓库根目录启动（默认监听 127.0.0.1:6543，默认数据库 library.sqlite3）
+# 在仓库根目录启动（默认监听 127.0.0.1:6543，默认数据库 library.db）
 ./bin/source-library
 
 # 自定义地址或数据库文件
-./bin/source-library -a 127.0.0.1:8000 -d /path/to/library.sqlite3
+./bin/source-library -a 127.0.0.1:8000 -d /path/to/library.db
 ```
 
-浏览器打开 `http://127.0.0.1:6543` 使用前端界面。数据库文件删除后即清空资料库（没有可恢复的 JSON 备份）；备份请直接复制 `library.sqlite3`。
+浏览器打开 `http://127.0.0.1:6543` 使用前端界面。数据库文件删除后即清空资料库（没有可恢复的 JSON 备份）；备份请直接复制 `library.db`。

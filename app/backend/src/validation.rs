@@ -35,7 +35,6 @@ pub fn validate_item(item: &Item) -> Vec<ValidationIssue> {
     if item.id() == 0 {
         issues.push(ValidationIssue::new("invalid_id", "ID 必须为正整数"));
     }
-    validate_non_empty(item.display_name(), "显示名称", &mut issues);
     if item.year().is_some_and(|year| !(1..=9999).contains(&year)) {
         issues.push(ValidationIssue::new(
             "invalid_year",

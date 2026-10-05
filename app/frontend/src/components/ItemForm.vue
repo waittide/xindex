@@ -9,6 +9,7 @@ import SearchableSelect from './SearchableSelect.vue'
 import { formatDuration, parseDuration } from '../duration'
 import { translateText } from '../settings'
 import { t, resourceLabelKey } from '../i18n'
+import { localizeTitle } from '../i18n'
 import {
   METADATA_CATEGORY_IDS,
   loadSettings,
@@ -153,9 +154,9 @@ function emptyState(): EditorState {
 const form = reactive<EditorState>(emptyState())
 
 const definition = computed(() => RESOURCES[props.resource])
-const isNovel = computed(() => props.resource === 'novels')
-const isMedia = computed(() => props.resource === 'movies' || props.resource === 'shows')
-const isEpisode = computed(() => props.resource === 'episodes')
+const isNovel = computed(() => props.resource === 'novel')
+const isMedia = computed(() => props.resource === 'movie' || props.resource === 'show')
+const isEpisode = computed(() => props.resource === 'episode')
 const isCollection = computed(() => definition.value.collection)
 const title = computed(() => `${props.initial ? t('edit') : t('addNew', { name: t(resourceLabelKey(props.resource)) })}`)
 
@@ -221,7 +222,7 @@ watch(
     }
 
     form.id = props.initial.id
-    if (props.resource === 'novels') {
+    if (props.resource === 'novel') {
       const novel = props.initial as Novel
       form.year = novel.year
       form.nsfw = novel.nsfw
@@ -236,7 +237,7 @@ watch(
       form.novelDownloads = clone(novel.downloads)
       return
     }
-    if (props.resource === 'movies' || props.resource === 'shows') {
+    if (props.resource === 'movie' || props.resource === 'show') {
       const media = props.initial as Media
       form.year = media.year
       form.nsfw = media.nsfw
@@ -261,7 +262,7 @@ watch(
       form.mediaDownloads = clone(media.downloads)
       return
     }
-    if (props.resource === 'episodes') {
+    if (props.resource === 'episode') {
       const episode = props.initial as Episode
       form.showIdPicker = String(episode.show_id)
       form.nsfw = episode.nsfw
@@ -290,9 +291,9 @@ watch(
     form.summaryLanguage = collection.summary?.original.language ?? 'und'
     form.summaryTranslations = clone(collection.summary?.translations ?? [])
     let groups: Record<string, number[]>
-    if (props.resource === 'novelCollections') {
+    if (props.resource === 'novelCollection') {
       groups = (collection as NovelCollection).volumes
-    } else if (props.resource === 'movieCollections') {
+    } else if (props.resource === 'movieCollection') {
       groups = (collection as MovieCollection).installments
     } else {
       groups = (collection as ShowCollection).seasons
@@ -396,11 +397,11 @@ const importById = ref(false)
 const importProviders = computed(() => {
   const settings = loadSettings()
   const category: MetadataCategoryId | null =
-    props.resource === 'novels'
+    props.resource === 'novel'
       ? 'novels'
-      : props.resource === 'movies'
+      : props.resource === 'movie'
         ? 'movies'
-        : props.resource === 'shows'
+        : props.resource === 'show'
           ? 'shows'
           : null
   if (category) {
@@ -650,9 +651,9 @@ function submit() {
     nsfw: form.nsfw,
     summary: summaryPayload(),
   }
-  if (props.resource === 'novelCollections') {
+  if (props.resource === 'novelCollection') {
     emit('submit', { ...collectionPayload, volumes: numberedGroups })
-  } else if (props.resource === 'movieCollections') {
+  } else if (props.resource === 'movieCollection') {
     emit('submit', { ...collectionPayload, installments: numberedGroups })
   } else {
     emit('submit', { ...collectionPayload, seasons: numberedGroups })
@@ -908,7 +909,7 @@ function submit() {
               :key="index"
               class="inline-row inline-row--translation inline-row--summary"
             >
-              <textarea v-model="translation.text" rows="2" placeholder="译名"></textarea>
+              <textarea v-model="translation.text" rows="4" placeholder="译名"></textarea>
               <SearchableSelect
                 v-model="translation.language"
                 :options="LANGUAGE_OPTIONS"
@@ -1158,7 +1159,7 @@ function submit() {
               :key="index"
               class="inline-row inline-row--translation inline-row--summary"
             >
-              <textarea v-model="translation.text" rows="2" placeholder="译名"></textarea>
+              <textarea v-model="translation.text" rows="4" placeholder="译名"></textarea>
               <SearchableSelect
                 v-model="translation.language"
                 :options="LANGUAGE_OPTIONS"
@@ -1278,7 +1279,7 @@ function submit() {
                   { value: '', label: t('formSelectEpisode') },
                   ...props.members.map((member) => ({
                     value: String(member.id),
-                    label: `${member.display_name} · ${member.id}`,
+                    label: `${localizeTitle(member.title)} · ${member.id}`,
                   })),
                 ]"
                 :label="t('formShow')"
@@ -1411,7 +1412,7 @@ function submit() {
               :key="index"
               class="inline-row inline-row--translation inline-row--summary"
             >
-              <textarea v-model="translation.text" rows="2" placeholder="译名"></textarea>
+              <textarea v-model="translation.text" rows="4" placeholder="译名"></textarea>
               <SearchableSelect
                 v-model="translation.language"
                 :options="LANGUAGE_OPTIONS"
@@ -1607,7 +1608,7 @@ function submit() {
                 <span class="member-order">{{ memberIndex + 1 }}</span>
                 <div>
                   <strong>{{
-                    members.find((member) => member.id === id)?.display_name ?? t('formUnknownItem')
+                    localizeTitle(members.find((member) => member.id === id)?.title) || t('formUnknownItem')
                   }}</strong
                   ><code>{{ id }}</code>
                 </div>
@@ -1643,7 +1644,7 @@ function submit() {
                   { value: '', label: t('formSelectMember') },
                   ...availableMembers(group).map((member) => ({
                     value: String(member.id),
-                    label: `${member.display_name} · ${member.id}`,
+                    label: `${localizeTitle(member.title)} · ${member.id}`,
                   })),
                 ]"
                 :label="t('formSelectMember')"
@@ -1794,6 +1795,9 @@ function submit() {
 }
 .heading-field :deep(.searchable-select) {
   width: 168px;
+}
+.heading-field :deep(.searchable-select__control) {
+  min-height: 42px;
 }
 .year-control {
   display: grid;
@@ -1993,12 +1997,18 @@ input:disabled {
 .inline-row--summary {
   align-items: start;
 }
+/* 译文语言选择框与翻译按钮：与正文简介语言选择框同高（42px），不随译文 textarea 拉伸 */
 .inline-row--summary .searchable-select {
-  align-self: stretch;
+  height: 42px;
+  align-self: start;
 }
 .inline-row--summary :deep(.searchable-select__control) {
   height: 100%;
-  min-height: 0;
+  min-height: 42px;
+}
+.inline-row--summary .translate-button {
+  min-height: 42px;
+  align-self: start;
 }
 .inline-row--translation input {
   min-height: 42px;

@@ -6,11 +6,11 @@ import App from './App.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: '/shows' },
+    { path: '/', redirect: '/show' },
     { path: '/settings', component: App },
     { path: '/:resource', component: App },
     { path: '/:resource/:id(\\d+)', component: App },
-    { path: '/:pathMatch(.*)*', redirect: '/shows' },
+    { path: '/:pathMatch(.*)*', redirect: '/show' },
   ],
 })
 
