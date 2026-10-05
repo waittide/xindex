@@ -2123,6 +2123,7 @@ onMounted(() => {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   width: fit-content;
+  margin-left: max(0px, calc((100% - var(--settings-column)) / 2));
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -2169,7 +2170,8 @@ onMounted(() => {
   padding: 20px 0 0;
 }
 .settings-section {
-  max-width: 820px;
+  max-width: var(--settings-column);
+  margin-inline: auto;
 }
 .settings-section h3 {
   margin: 0 0 6px;
@@ -2407,9 +2409,8 @@ onMounted(() => {
 }
 .language-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px;
-  max-width: 640px;
 }
 .language-card {
   min-height: 44px;
@@ -2428,6 +2429,8 @@ onMounted(() => {
 }
 
 .workspace {
+  /* 设置页内容列宽度：内容块居中，分类标签行与之左对齐 */
+  --settings-column: 820px;
   height: 100vh;
   min-width: 0;
   display: grid;
