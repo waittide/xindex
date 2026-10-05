@@ -1,5 +1,4 @@
 /target
-/bin
 /web/node_modules
 /web/dist
 /library.db

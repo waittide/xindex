@@ -28,8 +28,8 @@
 ## 快速开始
 
 ```sh
-# 在仓库根目录启动（默认监听 127.0.0.1:6543，默认数据库 ./library.db）
-./bin/source-library
+# 在仓库根目录构建并启动（默认监听 127.0.0.1:6543，默认数据库 ./library.db）
+cargo run --release
 ```
 
 浏览器打开 <http://127.0.0.1:6543> 使用前端界面。
@@ -49,7 +49,7 @@ source-library [选项]
 示例：
 
 ```sh
-./bin/source-library -a 127.0.0.1:8000 -d /path/to/library.db
+./target/release/source-library -a 127.0.0.1:8000 -d /path/to/library.db
 ```
 
 ## 从源码构建
@@ -57,8 +57,8 @@ source-library [选项]
 构建依赖：Rust nightly（见 `rust-toolchain.toml`）与 [bun](https://bun.sh)（构建时用于编译前端）。
 
 ```sh
-scripts/build-release.sh            # 构建 release 并复制到 bin/source-library
-scripts/build-release.sh --no-copy  # 仅构建，产物保留在 target/release/
+# 前端由 build.rs 自动构建并嵌入二进制
+cargo build --release            # 产物：target/release/source-library
 ```
 
 ## API 概览
@@ -134,10 +134,6 @@ source-library/
 ├── web/                        # Vue 3 前端
 │   ├── src/
 │   └── dist/                   # 构建产物（编译期内嵌，不提交 Git）
-├── scripts/
-│   └── build-release.sh
-├── bin/
-│   └── source-library          # release 二进制（由 scripts/build-release.sh 构建）
 ├── docs.md                     # 设计文档
 └── library.db                  # 数据库（不提交 Git）
 ```

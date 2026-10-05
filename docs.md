@@ -28,14 +28,10 @@ source-library/
 ├── web/                               # Vue 3 静态前端
 │   ├── src/
 │   └── dist/                          # 构建产物（编译期内嵌，不提交 Git）
-├── scripts/
-│   └── build-release.sh
-├── bin/
-│   └── source-library                 # release 二进制（由 scripts/build-release.sh 构建）
 └── docs.md
 ```
 
-运行时只需要 `bin/source-library` 和数据库文件；不需要 Node.js、Python 或外部 CDN。Node.js（bun）只在构建前端时使用。
+运行时只需要 `target/release/source-library` 与数据库文件；不需要 Node.js、Python 或外部 CDN。Node.js（bun）只在构建前端时使用。
 
 ## 3. 数据模型
 
@@ -597,11 +593,11 @@ Vue 构建结果为纯静态文件，由 Rust 后端嵌入静态文件进行托�
 ## 21. 使用
 
 ```sh
-# 在仓库根目录启动（默认监听 127.0.0.1:6543，默认数据库 library.db）
-./bin/source-library
+# 在仓库根目录构建并启动（默认监听 127.0.0.1:6543，默认数据库 library.db）
+cargo run --release
 
 # 自定义地址或数据库文件
-./bin/source-library -a 127.0.0.1:8000 -d /path/to/library.db
+./target/release/source-library -a 127.0.0.1:8000 -d /path/to/library.db
 ```
 
 浏览器打开 `http://127.0.0.1:6543` 使用前端界面。数据库文件删除后即清空资料库（没有可恢复的 JSON 备份）；备份请直接复制 `library.db`。
