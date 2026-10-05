@@ -50,6 +50,11 @@ function goTo(page: number) {
 function jump() {
   goTo(jumpPage.value)
 }
+
+/** 远离当前页的页码（以及省略号）在窄容器中隐藏，保证分页条始终单行。 */
+function isFarToken(token: number | string): boolean {
+  return typeof token === 'string' || Math.abs(token - props.page) > 1
+}
 </script>
 
 <template>
@@ -64,7 +69,7 @@ function jump() {
       <template v-for="token in pageTokens" :key="token">
         <span
           v-if="typeof token === 'string'"
-          class="pagination-control__ellipsis"
+          class="pagination-control__ellipsis pagination-control__token--far"
           aria-hidden="true"
           >…</span
         >
@@ -72,7 +77,7 @@ function jump() {
           v-else
           type="button"
           class="pagination-control__page"
-          :class="{ current: token === page }"
+          :class="{ current: token === page, 'pagination-control__token--far': isFarToken(token) }"
           :aria-current="token === page ? 'page' : undefined"
           :aria-label="`第 ${token} 页`"
           @click="goTo(token)"
@@ -120,6 +125,7 @@ function jump() {
 
 <style scoped>
 .pagination-control {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -129,10 +135,16 @@ function jump() {
 }
 .pagination-control__pages {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   min-width: 0;
+}
+/* 容器过窄时隐藏远离当前页的页码与省略号：分页按钮始终单行，不换行也不裁切。
+   选择器需带 __pages 以压过 `.pagination-control__pages button { display: grid }`。 */
+@container (max-width: 340px) {
+  .pagination-control__pages .pagination-control__token--far {
+    display: none;
+  }
 }
 .pagination-control button,
 .pagination-control input {

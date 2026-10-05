@@ -156,8 +156,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
 .language-multi-select.is-open .language-multi-select__trigger,
 .language-multi-select__trigger:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--green-soft);
-  outline: 0;
 }
 .language-multi-select__trigger > svg {
   width: 15px;

@@ -1904,7 +1904,6 @@ input {
 input:focus,
 textarea:focus {
   border-color: var(--green);
-  box-shadow: 0 0 0 3px var(--green-soft);
 }
 textarea {
   width: 100%;

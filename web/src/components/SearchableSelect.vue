@@ -237,7 +237,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
 .searchable-select.is-open .searchable-select__control,
 .searchable-select__control:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--green-soft);
 }
 .searchable-select__search {
   width: 15px;
