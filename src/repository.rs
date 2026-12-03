@@ -128,10 +128,10 @@ impl LibraryRepository {
     }
 
     pub fn open(&self) -> Result<Connection, RepositoryError> {
-        if let Some(parent) = self.path.parent() {
-            if !parent.as_os_str().is_empty() {
-                std::fs::create_dir_all(parent)?;
-            }
+        if let Some(parent) = self.path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent)?;
         }
         let connection = Connection::open(&self.path)?;
         connection.execute_batch(
@@ -145,6 +145,7 @@ impl LibraryRepository {
                  title_translations TEXT NOT NULL DEFAULT '[]',
                  nsfw INTEGER NOT NULL DEFAULT 0,
                  year INTEGER,
+                 date TEXT,
                  authors TEXT NOT NULL DEFAULT '[]',
                  platforms TEXT NOT NULL DEFAULT '[]',
                  summary_original_text TEXT,
@@ -256,6 +257,12 @@ impl LibraryRepository {
              );
              CREATE INDEX IF NOT EXISTS idx_episode_show ON episode (show_id);
              CREATE INDEX IF NOT EXISTS idx_episode_title ON episode (title_original_text COLLATE NOCASE);",
+        )?;
+        ensure_novel_date_column(&connection)?;
+        connection.execute_batch(
+            "CREATE INDEX IF NOT EXISTS idx_novel_date ON novel (date);
+             CREATE INDEX IF NOT EXISTS idx_movie_date ON movie (date);
+             CREATE INDEX IF NOT EXISTS idx_show_date ON show (date);",
         )?;
         Ok(connection)
     }
@@ -476,11 +483,11 @@ impl LibraryRepository {
         let mut where_clauses: Vec<String> = Vec::new();
         let mut bindings: Vec<Box<dyn rusqlite::ToSql>> = Vec::new();
 
-        if kind == ItemKind::Episode {
-            if let Some(sid) = show_id {
-                where_clauses.push("show_id = ?1".to_owned());
-                bindings.push(Box::new(sid as i64));
-            }
+        if kind == ItemKind::Episode
+            && let Some(sid) = show_id
+        {
+            where_clauses.push("show_id = ?1".to_owned());
+            bindings.push(Box::new(sid as i64));
         }
         if let Some(year) = year {
             match kind {
@@ -659,7 +666,7 @@ fn load_item(connection: &Connection, kind: ItemKind, id: u64) -> Result<(ItemKi
     let sql = match kind {
         ItemKind::Novel => {
             "SELECT id, title_original_text, title_original_language, title_translations, nsfw, year,
-                    authors, platforms, summary_original_text, summary_original_language,
+                    date, authors, platforms, summary_original_text, summary_original_language,
                     summary_translations, downloads FROM novel WHERE id = ?1"
         }
         ItemKind::NovelCollection => {
@@ -698,7 +705,7 @@ fn load_item(connection: &Connection, kind: ItemKind, id: u64) -> Result<(ItemKi
     let item = connection
         .query_row(sql, params![id as i64], |row| Ok(item_from_row(kind, row)))
         .optional()?
-        .ok_or_else(|| RepositoryError::NotFound(id))?;
+        .ok_or(RepositoryError::NotFound(id))?;
     Ok((kind, item))
 }
 
@@ -764,10 +771,11 @@ fn item_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> Item {
                     .ok()
                     .flatten()
                     .map(|v| v as u16),
-                authors: json_vec(row, 6),
-                platforms: json_vec(row, 7),
-                summary: summary_from_row(row, 8),
-                downloads: json_vec(row, 11),
+                date: row.get::<_, Option<String>>(6).ok().flatten(),
+                authors: json_vec(row, 7),
+                platforms: json_vec(row, 8),
+                summary: summary_from_row(row, 9),
+                downloads: json_vec(row, 12),
             })
         }
         ItemKind::NovelCollection => {
@@ -918,14 +926,15 @@ fn insert_item_tx(transaction: &Transaction<'_>, _kind: ItemKind, item: &Item) -
     match item {
         Item::Novel(novel) => {
             transaction.execute(
-                "INSERT INTO novel (title_original_text, title_original_language, title_translations, nsfw, year, authors, platforms, summary_original_text, summary_original_language, summary_translations, downloads)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                "INSERT INTO novel (title_original_text, title_original_language, title_translations, nsfw, year, date, authors, platforms, summary_original_text, summary_original_language, summary_translations, downloads)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
                 params![
                     novel.title.original.text,
                     novel.title.original.language,
                     json_string(&novel.title.translations),
                     novel.nsfw as i64,
                     novel.year.map(|y| y as i64),
+                    novel.date,
                     json_string(&novel.authors),
                     json_string(&novel.platforms),
                     novel.summary.as_ref().map(|s| s.original.text.as_str()),
@@ -1061,15 +1070,16 @@ fn update_item(connection: &mut Connection, _kind: ItemKind, item: &Item) -> Res
         Item::Novel(novel) => {
             transaction.execute(
                 "UPDATE novel SET title_original_text = ?1, title_original_language = ?2, title_translations = ?3,
-                    nsfw = ?4, year = ?5, authors = ?6, platforms = ?7,
-                    summary_original_text = ?8, summary_original_language = ?9, summary_translations = ?10, downloads = ?11
-                 WHERE id = ?12",
+                    nsfw = ?4, year = ?5, date = ?6, authors = ?7, platforms = ?8,
+                    summary_original_text = ?9, summary_original_language = ?10, summary_translations = ?11, downloads = ?12
+                 WHERE id = ?13",
                 params![
                     novel.title.original.text,
                     novel.title.original.language,
                     json_string(&novel.title.translations),
                     novel.nsfw as i64,
                     novel.year.map(|y| y as i64),
+                    novel.date,
                     json_string(&novel.authors),
                     json_string(&novel.platforms),
                     novel.summary.as_ref().map(|s| s.original.text.as_str()),
@@ -1230,6 +1240,19 @@ fn update_item(connection: &mut Connection, _kind: ItemKind, item: &Item) -> Res
     Ok(())
 }
 
+fn ensure_novel_date_column(connection: &Connection) -> Result<(), RepositoryError> {
+    let mut statement = connection.prepare("PRAGMA table_info(novel)")?;
+    let has_date = statement
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<Result<Vec<_>, _>>()?
+        .iter()
+        .any(|column| column == "date");
+    if !has_date {
+        connection.execute("ALTER TABLE novel ADD COLUMN date TEXT", [])?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -1285,6 +1308,58 @@ mod tests {
             .expect("应能列出单集");
         let episodes: Vec<u32> = page.items.iter().filter_map(|item| item.ep).collect();
         assert_eq!(episodes, (1..=12).collect::<Vec<u32>>(), "单集应按集数升序返回");
+
+        for suffix in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(PathBuf::from(format!("{}{suffix}", path.display())));
+        }
+    }
+
+    #[test]
+    fn novel_date_migrates_existing_schema_and_roundtrips() {
+        let path = temporary_database();
+        // 先建立不含 date 列的旧版 novel 表，验证自动迁移
+        {
+            let conn = Connection::open(&path).expect("应能打开旧库");
+            conn.execute_batch(
+                "CREATE TABLE novel (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title_original_text TEXT NOT NULL,
+                    title_original_language TEXT NOT NULL,
+                    title_translations TEXT NOT NULL DEFAULT '[]',
+                    nsfw INTEGER NOT NULL DEFAULT 0,
+                    year INTEGER,
+                    authors TEXT NOT NULL DEFAULT '[]',
+                    platforms TEXT NOT NULL DEFAULT '[]',
+                    summary_original_text TEXT,
+                    summary_original_language TEXT,
+                    summary_translations TEXT NOT NULL DEFAULT '[]',
+                    downloads TEXT NOT NULL DEFAULT '[]'
+                );",
+            )
+            .unwrap();
+        }
+
+        let repository = LibraryRepository::new(path.clone());
+        repository
+            .open()
+            .expect("应能迁移旧库 novel 表并补上 date 列");
+
+        let created = repository
+            .create(
+                ItemKind::Novel,
+                json!({
+                    "title": { "original": { "text": "带日期小说", "language": "zh-Hans" }, "translations": [] },
+                    "year": 2026,
+                    "date": "2026-04-12",
+                    "authors": ["作者甲"],
+                }),
+            )
+            .expect("应能创建带 date 的 Novel");
+        let loaded = repository.get(ItemKind::Novel, created.id()).unwrap();
+        match loaded {
+            Item::Novel(novel) => assert_eq!(novel.date.as_deref(), Some("2026-04-12")),
+            other => panic!("预期 Novel，实际为 {other:?}"),
+        }
 
         for suffix in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(PathBuf::from(format!("{}{suffix}", path.display())));

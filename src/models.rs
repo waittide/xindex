@@ -98,6 +98,8 @@ pub struct Novel {
     #[serde(default)]
     pub nsfw:      bool,
     pub year:      Option<u16>,
+    #[serde(default)]
+    pub date:      Option<String>,
     pub authors:   Vec<String>,
     #[serde(default)]
     pub platforms: Vec<Platform>,
@@ -218,25 +220,25 @@ pub struct Show {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Episode {
-    pub id:      u64,
-    pub show_id: u64,
-    pub title:   Title,
+    pub id:           u64,
+    pub show_id:      u64,
+    pub title:        Title,
     #[serde(default)]
-    pub nsfw:    bool,
+    pub nsfw:         bool,
     #[serde(default, rename = "type")]
     pub episode_type: EpisodeType,
     #[serde(default)]
-    pub sort:    f64,
+    pub sort:         f64,
     #[serde(default)]
-    pub ep:      u32,
+    pub ep:           u32,
     #[serde(default)]
-    pub airdate: Option<String>,
+    pub airdate:      Option<String>,
     #[serde(default)]
-    pub duration: Option<u32>,
+    pub duration:     Option<u32>,
     #[serde(default)]
-    pub summary: Option<Title>,
+    pub summary:      Option<Title>,
     #[serde(default)]
-    pub downloads: Vec<MediaDownload>,
+    pub downloads:    Vec<MediaDownload>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -382,10 +384,7 @@ impl Item {
             Self::Novel(item) => item.year,
             Self::Movie(item) => item.year,
             Self::Show(item) => item.year,
-            Self::NovelCollection(_)
-            | Self::MovieCollection(_)
-            | Self::ShowCollection(_)
-            | Self::Episode(_) => None,
+            Self::NovelCollection(_) | Self::MovieCollection(_) | Self::ShowCollection(_) | Self::Episode(_) => None,
         }
     }
 
@@ -445,23 +444,23 @@ mod tests {
     #[test]
     fn episode_type_serializes_to_lowercase_string() {
         let episode = super::Episode {
-            id:        1,
-            show_id:   2,
-            title:     super::Title {
+            id:           1,
+            show_id:      2,
+            title:        super::Title {
                 original:     super::OriginalTitle {
                     text:     "Example".to_owned(),
                     language: "ja".to_owned(),
                 },
                 translations: vec![],
             },
-            nsfw:      false,
+            nsfw:         false,
             episode_type: super::EpisodeType::Special,
-            sort:       1.5,
-            ep:         0,
-            airdate:    None,
-            duration:   None,
-            summary:    None,
-            downloads:  vec![],
+            sort:         1.5,
+            ep:           0,
+            airdate:      None,
+            duration:     None,
+            summary:      None,
+            downloads:    vec![],
         };
         let value = serde_json::to_value(&episode).unwrap();
         assert_eq!(value["type"], serde_json::Value::String("special".to_owned()));

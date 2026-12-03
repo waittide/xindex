@@ -3,8 +3,7 @@ use std::collections::HashSet;
 use serde::Serialize;
 
 use crate::models::{
-    Episode, Images, Item, MediaDownload, MetadataSource, Movie, NovelDownload, NumberedMembers, Platform,
-    Show, Title,
+    Episode, Images, Item, MediaDownload, MetadataSource, Movie, NovelDownload, NumberedMembers, Platform, Show, Title,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -45,6 +44,7 @@ pub fn validate_item(item: &Item) -> Vec<ValidationIssue> {
     match item {
         Item::Novel(novel) => {
             validate_title(&novel.title, &mut issues);
+            validate_optional_text(novel.date.as_deref(), "date", &mut issues);
             validate_summary(novel.summary.as_ref(), &mut issues);
             if novel.authors.is_empty() {
                 issues.push(ValidationIssue::new("empty_authors", "authors 必须至少包含一位作者"));
@@ -175,7 +175,10 @@ fn validate_url(value: &str, field: &str, issues: &mut Vec<ValidationIssue>) {
 fn validate_image_url(value: Option<&String>, field: &str, issues: &mut Vec<ValidationIssue>) {
     if let Some(url) = value {
         let Some((scheme, remainder)) = url.split_once(':') else {
-            issues.push(ValidationIssue::new("invalid_image_url", format!("{field} 必须包含 URL 协议")));
+            issues.push(ValidationIssue::new(
+                "invalid_image_url",
+                format!("{field} 必须包含 URL 协议"),
+            ));
             return;
         };
         if remainder.is_empty() || !matches!(scheme, "http" | "https") {
@@ -313,10 +316,7 @@ mod tests {
     fn numbered_members_reject_leading_zeroes_and_sort_numerically() {
         assert!(serde_json::from_str::<NumberedMembers>(r#"{"01":[1]}"#).is_err());
         let members: NumberedMembers = serde_json::from_str(r#"{"10":[10,11],"2":[3]}"#).unwrap();
-        assert_eq!(
-            serde_json::to_string(&members).unwrap(),
-            r#"{"2":[3],"10":[10,11]}"#
-        );
+        assert_eq!(serde_json::to_string(&members).unwrap(), r#"{"2":[3],"10":[10,11]}"#);
     }
 
     #[test]
