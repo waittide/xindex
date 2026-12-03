@@ -19,6 +19,7 @@ export interface Novel {
   title: Title
   nsfw: boolean
   year: number | null
+  date: string | null
   authors: string[]
   platforms: Platform[]
   summary: Title | null
@@ -119,7 +120,13 @@ export interface ShowCollection {
   seasons: Record<string, number[]>
 }
 
-export type LibraryModel = Novel | NovelCollection | Media | MovieCollection | ShowCollection | Episode
+export type LibraryModel =
+  | Novel
+  | NovelCollection
+  | Media
+  | MovieCollection
+  | ShowCollection
+  | Episode
 
 export interface ItemSummary {
   id: number
@@ -148,6 +155,78 @@ export interface Stats {
 
 export interface DeleteResult {
   id: number
+}
+
+export type CalendarKind = 'novel' | 'movie' | 'show'
+export type CalendarKindFilter = 'all' | CalendarKind
+export type NsfwFilter = 'all' | 'safe' | 'only'
+
+export interface CalendarDownload {
+  type: string
+  url: string
+  label?: string | null
+  format?: string | null
+  status: LinkStatus
+  audio_languages?: string[]
+  subtitle_languages?: string[]
+  note?: string | null
+}
+
+export interface CalendarItem {
+  kind: CalendarKind
+  id: number
+  date: string
+  year?: number | null
+  title: Title
+  nsfw: boolean
+  progress: number
+  download_count: number
+  valid_download_count: number
+  episode_total?: number
+  episode_collected?: number
+  authors?: string[]
+  platforms?: Platform[]
+  platform?: string | null
+  languages?: string[]
+  images?: Images | null
+  tags?: string[]
+  summary?: Title | null
+  metadata_sources?: MetadataSource[]
+  downloads?: CalendarDownload[]
+}
+
+export interface CalendarYearSummary {
+  year: number
+  total: number
+  collected: number
+  progress_sum: number
+  safe_total: number
+  safe_collected: number
+  safe_progress_sum: number
+  nsfw_total: number
+  nsfw_collected: number
+  nsfw_progress_sum: number
+  by_kind: Record<string, number>
+}
+
+export interface CalendarUndatedSummary {
+  total: number
+  safe_total: number
+  nsfw_total: number
+}
+
+export interface CalendarManifest {
+  min_date: string | null
+  max_date: string | null
+  min_year: number | null
+  max_year: number | null
+  years: CalendarYearSummary[]
+  undated: CalendarUndatedSummary
+}
+
+export interface CalendarYearData {
+  year: number
+  items: CalendarItem[]
 }
 
 export const RESOURCE_NAMES = [

@@ -1,7 +1,14 @@
+import { ref } from 'vue'
 
 /** 按指定语言取本地化文本；无对应翻译时回退原始内容。 */
 export function localizeTitle(
-  localized: { original: { text: string; language: string }; translations: { text: string; language: string }[] } | null | undefined,
+  localized:
+    | {
+        original: { text: string; language: string }
+        translations: { text: string; language: string }[]
+      }
+    | null
+    | undefined,
   language: LanguageCode = currentLang(),
 ): string {
   if (!localized) return ''
@@ -22,6 +29,7 @@ export type LanguageCode = (typeof LANGUAGES)[number]['value']
 const STORAGE_KEY = 'xindex-language'
 
 export function storedLanguage(): LanguageCode {
+  if (typeof localStorage === 'undefined') return 'zh-Hans'
   const value = localStorage.getItem(STORAGE_KEY)
   return LANGUAGES.some((entry) => entry.value === value) ? (value as LanguageCode) : 'zh-Hans'
 }
@@ -243,7 +251,7 @@ const messages = {
     settingsNoResult: '没有匹配的条目。',
     settingsSearching: '搜索中…',
     customThemeDefault: '自定义主题',
-    
+
     translationSingle: '同时只能启用一个翻译接口。',
     themeBase: '主题色',
     test: '测试',
@@ -482,7 +490,7 @@ const messages = {
     settingsNoResult: '沒有符合的條目。',
     settingsSearching: '搜尋中…',
     customThemeDefault: '自訂主題',
-    
+
     translationSingle: '同時只能啟用一個翻譯接口。',
     themeBase: '主題色',
     test: '測試',
@@ -609,7 +617,8 @@ const messages = {
       '編集時にタイトル/あらすじを目標言語へ翻訳するために使います。OpenAI 互換のエンドポイント（/chat/completions を除く）、API Key、モデル名を入力してください。',
     settingsMetadataHint:
       '外部ソースからメタデータ（タイトル・あらすじ・表紙など）を取得する API を設定します。接続テストはブラウザの CORS 制限を受けるため、CORS 対応のソースをお勧めします。',
-    settingsThemeHint: '全体のアクセントカラー（16進数）をカスタマイズします。空欄でテーマ既定色に戻ります。',
+    settingsThemeHint:
+      '全体のアクセントカラー（16進数）をカスタマイズします。空欄でテーマ既定色に戻ります。',
     settingsDataSource: 'データソース',
     settingsAccent: 'アクセント',
     settingsApiKeyOptional: 'API Key（任意）',
@@ -685,7 +694,8 @@ const messages = {
     formOther: 'その他',
     formSaveItem: '項目を保存',
     formSaving: '保存中…',
-    formYearRange: '年は1〜9999の整数で入力してください。不明な年は「年不明」にチェックしてください。',
+    formYearRange:
+      '年は1〜9999の整数で入力してください。不明な年は「年不明」にチェックしてください。',
     formAtLeastOneAuthor: '作者を1人以上入力してください。',
     formFillCollectionTitle: 'コレクションの元タイトルと言語を入力してください。',
     formPlatformsSection: 'プラットフォームとダウンロード',
@@ -717,11 +727,12 @@ const messages = {
     settingsEnabled: '有効',
     settingsTestSearch: '検索テスト',
     settingsKeyword: '検索キーワード',
-    settingsProviderHint: '有効にすると項目編集で使用できます。API リクエストはバックエンドが代理するため、ブラウザの CORS 制限を受けません。',
+    settingsProviderHint:
+      '有効にすると項目編集で使用できます。API リクエストはバックエンドが代理するため、ブラウザの CORS 制限を受けません。',
     settingsNoResult: '一致する項目がありません。',
     settingsSearching: '検索中…',
     customThemeDefault: 'カスタムテーマ',
-    
+
     translationSingle: '有効にできる翻訳APIは1つだけです。',
     themeBase: 'ベースカラー',
     test: 'テスト',
@@ -732,7 +743,8 @@ const messages = {
     settingsNoProviders: '利用可能なインターフェースがありません。',
     retry: '再試行',
     themeColors: 'テーマカラー（用途別）',
-    themeColorsHint: '用途別の色を16進数で設定します。空欄なら選択したテーマカラーの既定値を使います。',
+    themeColorsHint:
+      '用途別の色を16進数で設定します。空欄なら選択したテーマカラーの既定値を使います。',
     themeAccentList: 'アクセント一覧',
     importFromSource: 'データソースからインポート',
     importHint: '有効なメタデータAPIからタイトル・あらすじなどを検索してインポートします。',
@@ -744,7 +756,8 @@ const messages = {
     importApply: 'インポート',
     importEmpty: '一致する項目がありません。',
     importUseSourceId: 'ソースIDもメタデータソースに記録',
-    importNoProvider: '利用可能なデータソースがありません。「設定」でメタデータAPIを有効にしてください。',
+    importNoProvider:
+      '利用可能なデータソースがありません。「設定」でメタデータAPIを有効にしてください。',
   },
   en: {
     navCategory: 'Categories',
@@ -953,16 +966,18 @@ const messages = {
     themeBuiltin: 'Built-in',
     themeCustom: 'Custom',
     themeDelete: 'Delete Theme',
-    themeCustomHint: 'Create a custom theme: name, light/dark mode and accent colors (hex, multiple allowed).',
+    themeCustomHint:
+      'Create a custom theme: name, light/dark mode and accent colors (hex, multiple allowed).',
     accentHex: 'Accent (hex)',
     settingsEnabled: 'Enabled',
     settingsTestSearch: 'Test Search',
     settingsKeyword: 'Search keyword',
-    settingsProviderHint: 'Once enabled it can be used while editing items. API calls are proxied by the backend, so browser CORS limits do not apply.',
+    settingsProviderHint:
+      'Once enabled it can be used while editing items. API calls are proxied by the backend, so browser CORS limits do not apply.',
     settingsNoResult: 'No matching items.',
     settingsSearching: 'Searching…',
     customThemeDefault: 'Custom Theme',
-    
+
     translationSingle: 'Only one translation API can be enabled at a time.',
     themeBase: 'Base Color',
     test: 'Test',
@@ -973,7 +988,8 @@ const messages = {
     settingsNoProviders: 'No providers available.',
     retry: 'Retry',
     themeColors: 'Theme Colors (per-role)',
-    themeColorsHint: 'Set per-role colors in hex; leave empty to use the selected base color defaults.',
+    themeColorsHint:
+      'Set per-role colors in hex; leave empty to use the selected base color defaults.',
     themeAccentList: 'Accent List',
     importFromSource: 'Import from Source',
     importHint: 'Search and import title, summary, etc. from enabled metadata APIs.',
@@ -1089,7 +1105,8 @@ const messages = {
       '편집 중 제목/소개를 목표 언어로 번역하는 데 사용합니다. OpenAI 호환 엔드포인트(/chat/completions 제외), API Key, 모델명을 입력하세요.',
     settingsMetadataHint:
       '외부 소스에서 항목 메타데이터(제목, 소개, 표지 등)를 가져오는 API를 설정합니다. 연결 테스트는 브라우저 CORS 제한을 받으므로 CORS 허용 소스를 권장합니다.',
-    settingsThemeHint: '전역 강조색(16진수)을 사용자 정의합니다. 비우면 테마 기본색으로 복원됩니다.',
+    settingsThemeHint:
+      '전역 강조색(16진수)을 사용자 정의합니다. 비우면 테마 기본색으로 복원됩니다.',
     settingsDataSource: '데이터 소스',
     settingsAccent: '강조색',
     settingsApiKeyOptional: 'API Key(선택)',
@@ -1197,11 +1214,12 @@ const messages = {
     settingsEnabled: '사용',
     settingsTestSearch: '검색 테스트',
     settingsKeyword: '검색 키워드',
-    settingsProviderHint: '활성화하면 항목 편집에 사용됩니다. API 요청은 백엔드가 대신 수행하므로 브라우저 CORS 제한을 받지 않습니다.',
+    settingsProviderHint:
+      '활성화하면 항목 편집에 사용됩니다. API 요청은 백엔드가 대신 수행하므로 브라우저 CORS 제한을 받지 않습니다.',
     settingsNoResult: '일치하는 항목이 없습니다.',
     settingsSearching: '검색 중…',
     customThemeDefault: '사용자 정의 테마',
-    
+
     translationSingle: '한 번에 하나의 번역 API만 사용할 수 있습니다.',
     themeBase: '기본 색상',
     test: '테스트',
@@ -1212,7 +1230,8 @@ const messages = {
     settingsNoProviders: '사용 가능한 인터페이스가 없습니다.',
     retry: '다시 시도',
     themeColors: '테마 색상(용도별)',
-    themeColorsHint: '용도별 색상을 16진수로 설정합니다. 비우면 선택한 기본 색상의 기본값을 사용합니다.',
+    themeColorsHint:
+      '용도별 색상을 16진수로 설정합니다. 비우면 선택한 기본 색상의 기본값을 사용합니다.',
     themeAccentList: '강조색 목록',
     importFromSource: '데이터 소스에서 가져오기',
     importHint: '활성화된 메타데이터 API에서 제목, 소개 등을 검색하여 가져옵니다.',
@@ -1224,22 +1243,26 @@ const messages = {
     importApply: '가져오기',
     importEmpty: '일치하는 항목이 없습니다.',
     importUseSourceId: '소스 ID도 메타데이터 소스에 기록',
-    importNoProvider: '사용 가능한 데이터 소스가 없습니다. 설정에서 메타데이터 API를 먼저 활성화하세요.',
+    importNoProvider:
+      '사용 가능한 데이터 소스가 없습니다. 설정에서 메타데이터 API를 먼저 활성화하세요.',
   },
 } as const
 
 export type MessageKey = keyof (typeof messages)['zh-Hans']
 
-let currentLanguage: LanguageCode = storedLanguage()
+export const currentLanguageRef = ref<LanguageCode>(storedLanguage())
 
 export function setLanguage(code: LanguageCode): void {
-  currentLanguage = code
-  localStorage.setItem(STORAGE_KEY, code)
+  currentLanguageRef.value = code
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(STORAGE_KEY, code)
+  }
 }
 
 /** 取当前语言文案；支持 {param} 占位符替换。 */
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
-  let text: string = messages[currentLanguage][key] ?? messages['zh-Hans'][key] ?? key
+  const lang = currentLanguageRef.value
+  let text: string = messages[lang][key] ?? messages['zh-Hans'][key] ?? key
   if (params) {
     for (const [name, value] of Object.entries(params)) {
       text = text.replaceAll(`{${name}}`, String(value))
@@ -1249,7 +1272,7 @@ export function t(key: MessageKey, params?: Record<string, string | number>): st
 }
 
 export function currentLang(): LanguageCode {
-  return currentLanguage
+  return currentLanguageRef.value
 }
 /** 资源分类名 → 文案 key（界面分类名本地化）。 */
 /** BCP 47 语言代码 → 当前界面语言的名称（如 ja → 日语；未知代码原样返回）。 */
