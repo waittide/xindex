@@ -1,4 +1,4 @@
-# Source Library 设计
+# XIndex 设计
 
 ## 1. 目标
 
@@ -6,32 +6,37 @@
 
 设计原则：
 
-- `library.db` 是唯一事实源；不保存任何 JSON 文件或条目目录。
+- `index.db` 是唯一事实源；不保存任何 JSON 文件或条目目录。
 - ID 为全局自增正整数，删除后不复用；集合通过 ID 引用成员。
 - 服务默认只监听 `127.0.0.1`，按本机单用户模式运行。
 
 ## 2. 仓库目录
 
 ```text
-source-library/
-├── Cargo.toml
+xindex/                                # cargo workspace：宿主 + 插件
+├── Cargo.toml                         # workspace 定义 + 宿主包
 ├── build.rs                           # 构建时用 bun 构建前端并嵌入
 ├── rust-toolchain.toml
 ├── rustfmt.toml
-├── src/                               # Rust 后端
+├── src/                               # 宿主（Rust 后端）
 │   ├── main.rs                        # CLI 与服务器启动
 │   ├── api.rs                         # axum 路由与静态资源托管
 │   ├── models.rs                      # 七种数据模型
-│   ├── proxy.rs                       # 翻译与元数据搜索代理
+│   ├── plugins.rs                     # 插件运行时：发现/握手/签名/调用/回收
+│   ├── proxy.rs                       # 内嵌 LLM 翻译 + provider 路由
 │   ├── repository.rs                  # SQLite CRUD 与校验
 │   └── validation.rs                  # 单条目与引用约束
+├── plugins/                           # 插件（独立可执行文件，Rust 实现）
+│   ├── protocol/                      # 插件协议 crate（宿主与插件共用）
+│   ├── translate/                     # mymemory / google2 / deepl
+│   └── metadata/                      # bangumi / tmdb
 ├── web/                               # Vue 3 静态前端
 │   ├── src/
 │   └── dist/                          # 构建产物（编译期内嵌，不提交 Git）
 └── docs.md
 ```
 
-运行时只需要 `target/release/source-library` 与数据库文件；不需要 Node.js、Python 或外部 CDN。Node.js（bun）只在构建前端时使用。
+运行时只需要 `target/release/xindex` 与数据库文件；不需要 Node.js、Python 或外部 CDN。Node.js（bun）只在构建前端时使用。
 
 ## 3. 数据模型
 
@@ -433,7 +438,7 @@ CREATE INDEX IF NOT EXISTS idx_episode_show ON episode (show_id);
 - `title_original_text`（配合 `COLLATE NOCASE`）用于标题索引与列表排序（Episode 列表改按 `sort`、`ep` 排序）；`title_translations` 为译名 JSON 数组，`q` 搜索对两者做不区分大小写的包含匹配（`instr(lower(...))`）。
 - `year` 是筛选列（仅 novel / movie / show 有）；`show_id` 是 episode 的归属列。
 - 每次写入在单个事务内完成：校验单条数据与跨表引用 → INSERT / UPDATE / DELETE。
-- 数据库文件默认位于当前目录 `library.db`，可用 `-d/--database` 指定。
+- 数据库文件默认位于当前目录 `index.db`，可用 `-d/--database` 指定。
 - 数据库文件不提交 Git（见 `.gitignore`）。
 
 ## 16. 写入约束
@@ -520,6 +525,7 @@ DELETE /api/episodes/{id}
 
 GET    /api/stats
 GET    /api/health
+GET    /api/providers
 ```
 
 创建和更新接口直接接收对应的 Novel、NovelCollection、Movie、MovieCollection、Show、ShowCollection 或 Episode JSON。新建条目不能指定 `id`（携带会返回 409）；更新时 `id` 必须与 URL 一致。列表接口支持 `q`、`year`、`page` 和 `page_size` 参数（Episode 列表额外支持 `show_id` 精确筛选），并返回 `{ items, page, page_size, total }`；最大页大小为 100。`year=unknown` 筛选年份未知的条目。`items` 是列表摘要（仅含 `id`、`title`、`year`、`show_id`、`ep`、`sort`），完整条目通过 `GET /api/{type}/{id}` 获取；`q` 对原题与译名做不区分大小写的包含匹配；`year` 筛选仅对 Novel、Movie、Show 生效。列表按标题不区分大小写升序排序，标题相同按 ID 排序（Episode 例外：按 `sort`、`ep`、ID 升序）；`page` 超过总页数时收敛到最后一页。
@@ -568,12 +574,13 @@ Vue 构建结果为纯静态文件，由 Rust 后端嵌入静态文件进行托�
 
 响应：`{ "text": "译文" }`。
 
-- `provider`：`google2`（免密钥，源语言固定 auto）/ `mymemory`（免密钥，必须提供 `source`）/ `openai`（需 `key`，`endpoint` 默认 `https://api.openai.com/v1`，`model` 默认 `gpt-4o-mini`）/ `deepl`（需 `key`，`endpoint` 默认 `https://api-free.deepl.com`）。
-- 目标语言映射：`zh-Hans` → `zh-CN` / `ZH-HANS`，`zh-Hant` → `zh-TW` / `ZH-HANT`。
+- `provider` 由注册表决定：内嵌 `openai`（LLM，OpenAI 兼容，需 `key`，`endpoint` 默认 `https://api.openai.com/v1`，`model` 默认 `gpt-4o-mini`）；`mymemory`（免密钥，必须提供 `source`）、`google2`（免密钥，源语言固定 auto）、`deepl`（需 `key`，`endpoint` 默认 `https://api-free.deepl.com`）由**插件**实现（见 §22）。
+- 目标语言映射（在插件内实现）：`zh-Hans` → `zh-CN` / `ZH-HANS`，`zh-Hant` → `zh-TW` / `ZH-HANT`。
+- 不在注册表中的 provider 返回 400；插件失败时返回 502，`details.plugin.code` 携带插件错误码。
 
 ### GET /api/metadata/search
 
-查询参数：`source` 必填（`bangumi` | `tmdb`）；`keyword` 搜索关键词；`id` 按条目 ID 直接拉取详情（`keyword` 与 `id` 至少提供一个）；`endpoint` 覆盖默认 API 地址；`key` API Key（TMDB 必需，Bangumi 可选）。
+查询参数：`source` 必填（当前为 `bangumi` | `tmdb`，两者都由插件实现，见 §22）；`keyword` 搜索关键词；`id` 按条目 ID 直接拉取详情（`keyword` 与 `id` 至少提供一个）；`endpoint` 覆盖默认 API 地址；`key` API Key（TMDB 必需，Bangumi 可选）。
 
 响应：`{ "items": [MetadataCandidate] }`，候选字段：
 
@@ -590,14 +597,109 @@ Vue 构建结果为纯静态文件，由 Rust 后端嵌入静态文件进行托�
 - Bangumi 默认 endpoint `https://api.bgm.tv`，搜索取前 8 条；按 `id` 拉取详情。
 - TMDB 默认 endpoint `https://api.themoviedb.org/3`，搜索走 `/search/multi`（含电影与剧集，`include_adult=true`，`language=zh-CN`）；按 `id` 拉详情时先试 movie，404 再试 tv。
 
+### GET /api/providers
+
+返回全部可用 provider（内嵌 + 插件），前端据此渲染设置界面：
+
+```json
+{
+  "items": [
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "version": "1.0.0",
+      "kind": "translate",
+      "config": [
+        { "key": "endpoint", "label": "接口地址", "type": "text", "default": "https://api-free.deepl.com" },
+        { "key": "key", "label": "API Key", "type": "password", "required": true }
+      ],
+      "source": "xindex-plugin-translate"
+    }
+  ]
+}
+```
+
+- `kind`：`translate` / `metadata`；`categories`（仅 metadata）为 `novels` / `movies` / `shows`。
+- `config[]` 描述该 provider 的配置字段：`type` 为 `text` / `password`，`default` 用作占位，`required` 仅用于提示。
+- `source`：`builtin`（宿主内嵌）或提供它的插件可执行文件名。
+
 ## 21. 使用
 
 ```sh
-# 在仓库根目录构建并启动（默认监听 127.0.0.1:6543，默认数据库 library.db）
+# 在仓库根目录构建并启动（默认监听 127.0.0.1:6543，默认数据库 index.db）
 cargo run --release
 
 # 自定义地址或数据库文件
-./target/release/source-library -a 127.0.0.1:8000 -d /path/to/library.db
+./target/release/xindex -a 127.0.0.1:8000 -d /path/to/index.db
+
+# 显式指定插件（默认会扫描宿主所在目录里的 xindex-plugin-*）
+./target/release/xindex -P /path/to/xindex-plugin-metadata
 ```
 
-浏览器打开 `http://127.0.0.1:6543` 使用前端界面。数据库文件删除后即清空资料库（没有可恢复的 JSON 备份）；备份请直接复制 `library.db`。
+浏览器打开 `http://127.0.0.1:6543` 使用前端界面。数据库文件删除后即清空资料库（没有可恢复的 JSON 备份）；备份请直接复制 `index.db`。
+
+## 22. 插件（翻译接口与元数据源）
+
+翻译接口与元数据源不再编译进宿主：除内嵌的 LLM（`openai`）外，其余 provider 由**独立可执行文件**实现
+（形态参考 Nu 插件协议：可执行文件 + stdio JSON 消息）。协议 crate 为 `plugins/protocol`。
+
+### 22.1 协议
+
+宿主以 `--stdio` 启动插件，双方按行交换 JSON（一行一个对象；输出以换行结尾，输入容忍空白与空行）：
+
+| 方向 | 消息 | 说明 |
+|---|---|---|
+| 双向 | `{"hello":{"protocol":"xindex-plugin","version":"0.1.0","features":[]}}` | 握手；版本按 semver caret 判定，不兼容则宿主拒绝加载 |
+| 宿主→插件 | `{"call":{"id":1,"method":"signature"}}` | 取签名（provider 自描述） |
+| 宿主→插件 | `{"call":{"id":2,"method":"run","kind":"translate","ctx":{…}}}` | 调用；`kind` 为 `translate` / `search` |
+| 插件→宿主 | `{"response":{"id":2,"ok":{"text":"…"}}}` | 成功（`search` 返回 `{"items":[…]}`） |
+| 插件→宿主 | `{"response":{"id":2,"error":{"code":"deepl::auth","message":"…"}}}` | 失败 |
+
+签名是 `[ProviderDescriptor]`：`id` / `name` / `version` / `kind` / `categories` / `config[]`。
+宿主用它生成 `GET /api/providers` 与设置界面，**插件不需要磁盘清单**。
+
+### 22.2 发现与生命周期
+
+- 发现顺序：`-P/--plugin <文件|目录>`（可重复）→ 宿主可执行文件所在目录中的 `xindex-plugin-*`。
+- 懒加载：首次需要注册表（`/api/providers` 或第一次调用）时才启动插件并取签名；握手 5s 超时，
+  失败只记日志并跳过，不影响其它 provider 与服务启动。
+- 调用：单次 30s 超时（插件内 HTTP 预算 25s）；超时或通信异常即结束该插件进程，下次调用重新拉起；
+  同一插件的调用串行（一个 stdio 会话）。
+- 回收：进程空闲 120s 由后台任务结束；签名与注册表保留，设置界面不受影响。
+- 插件日志走 stderr，直接转发到宿主日志。
+
+### 22.3 provider 归属
+
+| provider | 归属 |
+|---|---|
+| `openai`（LLM，OpenAI 兼容） | 宿主内嵌（`src/proxy.rs`） |
+| `mymemory` / `google2` / `deepl` | 插件 `plugins/translate`（bin `xindex-plugin-translate`） |
+| `bangumi` / `tmdb` | 插件 `plugins/metadata`（bin `xindex-plugin-metadata`） |
+
+### 22.4 写一个插件
+
+Rust：依赖 `xindex-plugin-protocol`，声明签名后交给 `serve`：
+
+```rust
+let providers = vec![ProviderDescriptor { id: "deepl".into(), name: "DeepL".into(), /* … */ }];
+let handler: Handler = Arc::new(|request| Box::pin(async move {
+    match request {
+        Request::Translate(ctx) => Ok(Outcome::text("译文")),
+        Request::Search(_) => Err(PluginError::new("unsupported", "不支持搜索")),
+    }
+}));
+serve(providers, handler).await?;
+```
+
+协议只是 stdio 上的 JSON 行，因此任何语言都能写插件；手工验证：
+
+```sh
+printf '%s\n' '{"hello":{"protocol":"xindex-plugin","version":"0.1.0","features":[]}}' \
+  '{"call":{"id":1,"method":"signature"}}' | ./target/debug/xindex-plugin-translate --stdio
+```
+
+### 22.5 安全边界
+
+插件与宿主同用户权限运行，**不构成沙箱**：它能做该用户能做的一切（读写文件、访问网络）。
+只从可信来源安装插件；宿主只提供协议层防护（版本门禁、超时、结束进程），不做权限隔离。
+provider 的配置值（endpoint / key）由前端保存于 localStorage，按调用下发给插件，宿主自身不落盘。

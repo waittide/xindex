@@ -1,0 +1,10 @@
+[package]
+name = "xindex-plugin-protocol"
+version.workspace = true
+edition.workspace = true
+description = "XIndex 插件协议：宿主与插件二进制之间的 stdio JSON 消息定义"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

@@ -1,21 +1,50 @@
-[package]
-name = "source-library"
+[workspace]
+resolver = "3"
+members = ["plugins/*"]
+# 根包 + 全部插件：让仓库根直接 `cargo build` / `cargo test` 就覆盖插件二进制。
+default-members = [".", "plugins/*"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 
+[workspace.dependencies]
+reqwest = { version = "0.12", features = ["json"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+tokio = { version = "1.53.1", features = [
+    "io-std",
+    "io-util",
+    "macros",
+    "net",
+    "process",
+    "rt-multi-thread",
+    "signal",
+    "sync",
+    "time",
+] }
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
+
+[package]
+name = "xindex"
+version.workspace = true
+edition.workspace = true
+
 [[bin]]
-name = "source-library"
+name = "xindex"
 path = "src/main.rs"
 
 [dependencies]
 axum = { version = "0.8.9", features = ["query"] }
 clap = { version = "4.6", features = ["derive"] }
 mime_guess = "2.0.5"
+reqwest.workspace = true
 rusqlite = { version = "0.40.1", features = [ "bundled" ] }
 rust-embed = "8.12.0"
-reqwest = { version = "0.12", features = ["json"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.151"
-tokio = { version = "1.53.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }
-tracing = "0.1.44"
-tracing-subscriber = "0.3.23"
+serde.workspace = true
+serde_json.workspace = true
+xindex-plugin-protocol = { path = "plugins/protocol" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

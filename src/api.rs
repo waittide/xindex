@@ -16,6 +16,7 @@ use tracing::error;
 
 use crate::{
     models::{Episode, Item, ItemKind, Movie, MovieCollection, Novel, NovelCollection, Show, ShowCollection},
+    plugins::{PluginRegistry, ProviderEntry},
     proxy,
     repository::{ItemPage, LibraryRepository, RepositoryError, Stats},
 };
@@ -26,20 +27,24 @@ struct FrontendAssets;
 
 #[derive(Debug, Clone)]
 pub struct AppState {
-    repository: Arc<LibraryRepository>,
-    write_gate: Arc<RwLock<()>>,
+    repository:  Arc<LibraryRepository>,
+    write_gate:  Arc<RwLock<()>>,
+    pub plugins: Arc<PluginRegistry>,
 }
 
 impl AppState {
-    pub fn new(database_path: PathBuf) -> Self {
+    pub fn new(database_path: PathBuf, plugin_paths: Vec<PathBuf>) -> Self {
+        let plugins = Arc::new(PluginRegistry::new(plugin_paths));
+        plugins.spawn_reaper();
         Self {
             repository: Arc::new(LibraryRepository::new(database_path)),
             write_gate: Arc::new(RwLock::new(())),
+            plugins,
         }
     }
 }
 
-pub fn router(database_path: PathBuf) -> Router {
+pub fn router(database_path: PathBuf, plugin_paths: Vec<PathBuf>) -> Router {
     Router::new()
         .route("/api/novel", get(list_typed::<Novel>).post(create_typed::<Novel>))
         .route(
@@ -150,7 +155,10 @@ pub fn router(database_path: PathBuf) -> Router {
                 .put(update_typed::<ShowCollection>)
                 .delete(delete_typed::<ShowCollection>),
         )
-        .route("/api/episodes", get(list_typed::<Episode>).post(create_typed::<Episode>))
+        .route(
+            "/api/episodes",
+            get(list_typed::<Episode>).post(create_typed::<Episode>),
+        )
         .route(
             "/api/episodes/{id}",
             get(get_typed::<Episode>)
@@ -159,10 +167,23 @@ pub fn router(database_path: PathBuf) -> Router {
         )
         .route("/api/stats", get(get_stats))
         .route("/api/health", get(health))
+        .route("/api/providers", get(list_providers))
         .route("/api/translate", axum::routing::post(proxy::translate))
         .route("/api/metadata/search", axum::routing::get(proxy::metadata_search))
         .fallback(serve_frontend)
-        .with_state(AppState::new(database_path))
+        .with_state(AppState::new(database_path, plugin_paths))
+}
+
+/// GET /api/providers —— 全部可用 provider（内嵌 + 插件），供设置界面渲染。
+async fn list_providers(State(state): State<AppState>) -> Json<ProvidersResponse> {
+    Json(ProvidersResponse {
+        items: state.plugins.providers().await,
+    })
+}
+
+#[derive(Serialize)]
+struct ProvidersResponse {
+    items: Vec<ProviderEntry>,
 }
 
 async fn serve_frontend(uri: Uri) -> Response {
@@ -213,7 +234,15 @@ macro_rules! impl_api_models {
     };
 }
 
-impl_api_models!(Novel, NovelCollection, Movie, MovieCollection, Show, ShowCollection, Episode);
+impl_api_models!(
+    Novel,
+    NovelCollection,
+    Movie,
+    MovieCollection,
+    Show,
+    ShowCollection,
+    Episode
+);
 
 #[derive(Debug, Deserialize)]
 struct ItemQuery {
@@ -250,10 +279,7 @@ async fn list_typed<T: ApiModel>(
     Ok(Json(result))
 }
 
-async fn get_typed<T: ApiModel>(
-    State(state): State<AppState>,
-    Path(id): Path<u64>,
-) -> Result<Json<T>, ApiError> {
+async fn get_typed<T: ApiModel>(State(state): State<AppState>, Path(id): Path<u64>) -> Result<Json<T>, ApiError> {
     let item = state.repository.get(T::ITEM_TYPE, id)?;
     let data = T::extract(&item).ok_or_else(|| ApiError::internal("后端模型与资源接口不匹配".to_owned()))?;
     Ok(Json(data))
@@ -310,7 +336,7 @@ pub struct ApiError {
 }
 
 impl ApiError {
-        pub fn new(status: StatusCode, message: impl Into<String>) -> Self {
+    pub fn new(status: StatusCode, message: impl Into<String>) -> Self {
         Self {
             status,
             message: message.into(),
@@ -318,7 +344,7 @@ impl ApiError {
         }
     }
 
-    fn with_details(mut self, details: serde_json::Value) -> Self {
+    pub(crate) fn with_details(mut self, details: serde_json::Value) -> Self {
         self.details = Some(details);
         self
     }

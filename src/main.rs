@@ -1,15 +1,15 @@
 use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
 
-use source_library::api;
 use clap::{Parser, error::ErrorKind};
 use tracing::{error, info, warn};
+use xindex::api;
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "source-library",
+    name = "xindex",
     version,
     about = "资料源管理后端服务",
-    override_usage = "source-library [选项]",
+    override_usage = "xindex [选项]",
     disable_help_flag = true,
     disable_version_flag = true,
     help_template = "{about-with-newline}\n用法：{usage}\n\n选项：\n{options}"
@@ -25,9 +25,13 @@ struct Cli {
     )]
     addr: SocketAddr,
 
-    /// SQLite 资料库文件路径（默认：当前目录下的 library.db）
+    /// SQLite 资料库文件路径（默认：当前目录下的 index.db）
     #[arg(short = 'd', long, value_name = "文件")]
     database: Option<PathBuf>,
+
+    /// 插件可执行文件或插件目录（可重复；默认扫描宿主所在目录里的 xindex-plugin-*）
+    #[arg(short = 'P', long = "plugin", value_name = "路径")]
+    plugin: Vec<PathBuf>,
 
     /// 显示帮助信息
     #[arg(short = 'h', long, action = clap::ArgAction::Help)]
@@ -91,9 +95,9 @@ async fn run(cli: Cli) -> Result<(), String> {
         Some(path) => path,
         None => std::env::current_dir()
             .map_err(|error| format!("无法获取当前目录：{error}"))?
-            .join(source_library::repository::DEFAULT_DATABASE_FILE),
+            .join(xindex::repository::DEFAULT_DATABASE_FILE),
     };
-    source_library::repository::LibraryRepository::new(database.clone())
+    xindex::repository::LibraryRepository::new(database.clone())
         .open()
         .map_err(|error| format!("无法初始化资料库 {}：{error}", database.display()))?;
     let listener = tokio::net::TcpListener::bind(cli.addr)
@@ -105,7 +109,7 @@ async fn run(cli: Cli) -> Result<(), String> {
         cli.addr,
         database.display()
     );
-    axum::serve(listener, api::router(database))
+    axum::serve(listener, api::router(database, cli.plugin))
         .with_graceful_shutdown(shutdown_signal())
         .await
         .map_err(|error| format!("后端服务异常退出：{error}"))
@@ -124,7 +128,7 @@ mod tests {
 
     #[test]
     fn command_line_defaults_are_stable() {
-        let cli = Cli::try_parse_from(["source-library"]).unwrap();
+        let cli = Cli::try_parse_from(["xindex"]).unwrap();
 
         assert_eq!(cli.addr, "127.0.0.1:6543".parse().unwrap());
         assert_eq!(cli.database, None);
@@ -132,9 +136,9 @@ mod tests {
 
     #[test]
     fn command_line_accepts_short_and_long_options() {
-        let short = Cli::try_parse_from(["source-library", "-a", "127.0.0.1:7000", "-d", "/tmp/short.sqlite3"]).unwrap();
+        let short = Cli::try_parse_from(["xindex", "-a", "127.0.0.1:7000", "-d", "/tmp/short.sqlite3"]).unwrap();
         let long =
-            Cli::try_parse_from(["source-library", "--addr", "127.0.0.1:8000", "--database", "/tmp/long.sqlite3"]).unwrap();
+            Cli::try_parse_from(["xindex", "--addr", "127.0.0.1:8000", "--database", "/tmp/long.sqlite3"]).unwrap();
 
         assert_eq!(short.addr, "127.0.0.1:7000".parse().unwrap());
         assert_eq!(short.database, Some(PathBuf::from("/tmp/short.sqlite3")));

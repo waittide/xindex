@@ -1,8 +1,8 @@
-# Source Library
+# XIndex
 
 个人资料源管理库：以 SQLite 数据库保存小说、电影和剧集资料及下载链接，自带 Web 前端，单二进制即可运行。
 
-- **单一事实源**：`library.db` 保存全部数据，不依赖任何 JSON 文件或条目目录。
+- **单一事实源**：`index.db` 保存全部数据，不依赖任何 JSON 文件或条目目录。
 - **单二进制部署**：Rust 后端内嵌 Vue 3 前端静态文件，运行时不需要 Node.js、Python 或外部 CDN。
 - **本机单用户**：默认只监听 `127.0.0.1`。
 
@@ -13,8 +13,9 @@
 - 七种数据类型（小说、小说集合、电影、电影系列、剧集、剧集系列、单集）的增删改查。
 - 列表搜索（`q`）、年份筛选、服务端分页。
 - 外部服务代理，由后端发起请求以避免浏览器 CORS 限制：
-  - 翻译：MyMemory / Google2 / OpenAI 兼容接口 / DeepL；
-  - 元数据搜索：Bangumi / TMDB。
+  - 翻译：内嵌 LLM（OpenAI 兼容接口）+ 插件（MyMemory / Google2 / DeepL）；
+  - 元数据搜索：插件（Bangumi / TMDB）；
+  - provider 由插件二进制自描述，设置界面按 `GET /api/providers` 渲染（见 [docs.md](docs.md) §22）。
 - Catppuccin 四种主题（Latte / Frappé / Macchiato / Mocha）× 十四种强调色，持久化保存。
 
 ## 技术栈
@@ -23,12 +24,12 @@
 |---|---|
 | 后端 | Rust（edition 2024，nightly）、axum、rusqlite（bundled）、rust-embed、reqwest |
 | 前端 | Vue 3、Vite、TypeScript、`@catppuccin/palette`、vue-router、vue-sonner |
-| 构建 | `cargo` + `bun`（`build.rs` 自动构建前端并嵌入二进制） |
+| 构建 | `cargo`（workspace：宿主 + 插件二进制）+ `bun`（`build.rs` 自动构建前端并嵌入宿主） |
 
 ## 快速开始
 
 ```sh
-# 在仓库根目录构建并启动（默认监听 127.0.0.1:6543，默认数据库 ./library.db）
+# 在仓库根目录构建并启动（默认监听 127.0.0.1:6543，默认数据库 ./index.db）
 cargo run --release
 ```
 
@@ -37,11 +38,12 @@ cargo run --release
 ### 命令行参数
 
 ```
-source-library [选项]
+xindex [选项]
 
 选项：
   -a, --addr <主机:端口>  后端监听地址（默认：127.0.0.1:6543）
-  -d, --database <文件>   SQLite 资料库文件路径（默认：当前目录下的 library.db）
+  -d, --database <文件>   SQLite 资料库文件路径（默认：当前目录下的 index.db）
+  -P, --plugin <路径>     插件可执行文件或插件目录（可重复；默认扫描宿主所在目录）
   -h, --help              显示帮助信息
   -V, --version           显示版本信息
 ```
@@ -49,7 +51,7 @@ source-library [选项]
 示例：
 
 ```sh
-./target/release/source-library -a 127.0.0.1:8000 -d /path/to/library.db
+./target/release/xindex -a 127.0.0.1:8000 -d /path/to/index.db
 ```
 
 ## 从源码构建
@@ -57,8 +59,10 @@ source-library [选项]
 构建依赖：Rust nightly（见 `rust-toolchain.toml`）与 [bun](https://bun.sh)（构建时用于编译前端）。
 
 ```sh
-# 前端由 build.rs 自动构建并嵌入二进制
-cargo build --release            # 产物：target/release/source-library
+# 前端由 build.rs 自动构建并嵌入宿主二进制
+cargo build --release            # 产物：target/release/xindex
+                                 #      target/release/xindex-plugin-translate
+                                 #      target/release/xindex-plugin-metadata
 ```
 
 ## API 概览
@@ -79,8 +83,9 @@ GET/POST        /api/episodes
 GET/PUT/DELETE  /api/episodes/{id}
 
 GET             /api/stats                   /api/health
-POST            /api/translate               翻译代理（provider: mymemory | google2 | openai | deepl）
-GET             /api/metadata/search         元数据搜索（source: bangumi | tmdb，支持 keyword 搜索与 id 详情）
+GET             /api/providers               provider 注册表（内嵌 + 插件，供设置界面渲染）
+POST            /api/translate               翻译代理（provider 见注册表：openai | mymemory | google2 | deepl）
+GET             /api/metadata/search         元数据搜索（source 见注册表：bangumi | tmdb，支持 keyword 搜索与 id 详情）
 ```
 
 - 新建条目不能指定 `id`（携带返回 409）；更新时 `id` 必须与 URL 一致（不一致返回 409）。
@@ -112,30 +117,35 @@ GET             /api/metadata/search         元数据搜索（source: bangumi |
 
 ## 数据库与备份
 
-- 数据库文件默认位于当前目录 `library.db`，可用 `-d/--database` 指定。
+- 数据库文件默认位于当前目录 `index.db`，可用 `-d/--database` 指定。
 - 数据库文件是唯一事实源，删除后即清空资料库（没有可恢复的 JSON 备份）。
-- 备份请直接复制 `library.db`（建议先停止服务）。
+- 备份请直接复制 `index.db`（建议先停止服务）。
 
 ## 目录结构
 
 ```text
-source-library/
-├── Cargo.toml                  # Rust 包（单一 crate，二进制名为 source-library）
-├── build.rs                    # 构建时用 bun 构建前端并嵌入
+xindex/
+├── Cargo.toml                  # cargo workspace（宿主 + 插件）
+├── build.rs                    # 构建时用 bun 构建前端并嵌入宿主
 ├── rust-toolchain.toml
 ├── rustfmt.toml
-├── src/                        # Rust 后端
+├── src/                        # Rust 后端（宿主）
 │   ├── main.rs                 # CLI 与服务器启动
 │   ├── api.rs                  # axum 路由与静态文件托管
-│   ├── proxy.rs                # 翻译与元数据搜索代理
+│   ├── plugins.rs              # 插件运行时：发现/握手/签名/调用/回收
+│   ├── proxy.rs                # 内嵌 LLM 翻译 + provider 路由
 │   ├── models.rs               # 七种数据模型
 │   ├── repository.rs           # SQLite CRUD 与校验
 │   └── validation.rs           # 单条目与引用约束
+├── plugins/                    # 插件（独立可执行文件）
+│   ├── protocol/               # 插件协议 crate（宿主与插件共用）
+│   ├── translate/              # MyMemory / Google2 / DeepL
+│   └── metadata/               # Bangumi / TMDB
 ├── web/                        # Vue 3 前端
 │   ├── src/
 │   └── dist/                   # 构建产物（编译期内嵌，不提交 Git）
-├── docs.md                     # 设计文档
-└── library.db                  # 数据库（不提交 Git）
+├── docs.md                     # 设计文档（插件协议见 §22）
+└── index.db                    # 数据库（不提交 Git）
 ```
 
 ## 开发
@@ -150,4 +160,8 @@ cd web && bun run dev
 # 测试与格式化
 cd web && bun run test        # vitest
 cd web && bun run format      # oxfmt
+
+# 插件（workspace 成员，随宿主一起构建到 target/{debug,release}/）
+cargo test                     # 宿主 + 插件协议 + 两个插件二进制
+./target/debug/xindex-plugin-translate --stdio   # 手工调试插件（粘贴协议消息）
 ```

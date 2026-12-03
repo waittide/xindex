@@ -8,13 +8,13 @@ use serde::Serialize;
 
 use crate::{
     models::{
-        Episode, EpisodeType, Images, Item, ItemKind, Movie, MovieCollection, Novel,
-        NovelCollection, NumberedMembers, OriginalTitle, Show, ShowCollection, Title, Translation,
+        Episode, EpisodeType, Images, Item, ItemKind, Movie, MovieCollection, Novel, NovelCollection, NumberedMembers,
+        OriginalTitle, Show, ShowCollection, Title, Translation,
     },
     validation::{ValidationIssue, validate_item},
 };
 
-pub const DEFAULT_DATABASE_FILE: &str = "library.db";
+pub const DEFAULT_DATABASE_FILE: &str = "index.db";
 
 /// 单条列表项：title 为结构化标题（original + translations），供前端按语言本地化显示。
 #[derive(Debug, Clone, Serialize)]
@@ -86,32 +86,28 @@ fn table_name(kind: ItemKind) -> &'static str {
 fn parse_value(kind: ItemKind, value: serde_json::Value) -> Result<Item, RepositoryError> {
     let item = match kind {
         ItemKind::Novel => Item::Novel(
-            serde_json::from_value::<Novel>(value)
-                .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
+            serde_json::from_value::<Novel>(value).map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
         ItemKind::NovelCollection => Item::NovelCollection(
             serde_json::from_value::<NovelCollection>(value)
                 .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
         ItemKind::Movie => Item::Movie(
-            serde_json::from_value::<Movie>(value)
-                .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
+            serde_json::from_value::<Movie>(value).map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
         ItemKind::MovieCollection => Item::MovieCollection(
             serde_json::from_value::<MovieCollection>(value)
                 .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
         ItemKind::Show => Item::Show(
-            serde_json::from_value::<Show>(value)
-                .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
+            serde_json::from_value::<Show>(value).map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
         ItemKind::ShowCollection => Item::ShowCollection(
             serde_json::from_value::<ShowCollection>(value)
                 .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
         ItemKind::Episode => Item::Episode(
-            serde_json::from_value::<Episode>(value)
-                .map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
+            serde_json::from_value::<Episode>(value).map_err(|e| RepositoryError::InvalidPayload(e.to_string()))?,
         ),
     };
     Ok(item)
@@ -499,10 +495,12 @@ impl LibraryRepository {
                 _ => {}
             }
         }
-        if let Some(term) = search.map(|value| value.trim()).filter(|value| !value.is_empty()) {
+        if let Some(term) = search
+            .map(|value| value.trim())
+            .filter(|value| !value.is_empty())
+        {
             where_clauses.push(
-                "instr(lower(title_original_text), ?1) > 0 OR instr(lower(title_translations), ?1) > 0"
-                    .to_owned(),
+                "instr(lower(title_original_text), ?1) > 0 OR instr(lower(title_translations), ?1) > 0".to_owned(),
             );
             bindings.push(Box::new(term.to_lowercase()));
         }
@@ -521,7 +519,9 @@ impl LibraryRepository {
         let page = page.min(total.div_ceil(page_size).max(1));
 
         let select_columns = match kind {
-            ItemKind::Episode => "id, title_original_text, title_original_language, title_translations, show_id, ep, sort",
+            ItemKind::Episode => {
+                "id, title_original_text, title_original_language, title_translations, show_id, ep, sort"
+            }
             ItemKind::Novel | ItemKind::Movie | ItemKind::Show => {
                 "id, title_original_text, title_original_language, title_translations, year"
             }
@@ -549,12 +549,18 @@ impl LibraryRepository {
         all_params.push(Box::new(offset));
 
         let items = statement
-            .query_map(rusqlite::params_from_iter(all_params.iter().map(|b| b.as_ref())), |row| {
-                Ok(summary_from_row(kind, row))
-            })?
+            .query_map(
+                rusqlite::params_from_iter(all_params.iter().map(|b| b.as_ref())),
+                |row| Ok(summary_from_row(kind, row)),
+            )?
             .collect::<Result<Vec<_>, _>>()?;
 
-        Ok(ItemPage { items, page, page_size, total })
+        Ok(ItemPage {
+            items,
+            page,
+            page_size,
+            total,
+        })
     }
 
     pub fn stats(&self) -> Result<Stats, RepositoryError> {
@@ -562,11 +568,10 @@ impl LibraryRepository {
         let mut by_type = BTreeMap::new();
         let mut total = 0usize;
         for kind in ItemKind::ALL {
-            let count: i64 = connection.query_row(
-                &format!("SELECT COUNT(*) FROM {0}", table_name(kind)),
-                [],
-                |row| row.get(0),
-            )?;
+            let count: i64 =
+                connection.query_row(&format!("SELECT COUNT(*) FROM {0}", table_name(kind)), [], |row| {
+                    row.get(0)
+                })?;
             by_type.insert(kind.as_str().to_owned(), count as usize);
             total += count as usize;
         }
@@ -594,7 +599,11 @@ impl LibraryRepository {
         if unknown > 0 {
             by_year.insert("unknown".to_owned(), unknown as usize);
         }
-        Ok(Stats { total, by_type, by_year })
+        Ok(Stats {
+            total,
+            by_type,
+            by_year,
+        })
     }
 }
 
@@ -609,25 +618,41 @@ fn summary_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> ItemSummary {
         .and_then(|value| serde_json::from_str::<Vec<Translation>>(&value).ok())
         .unwrap_or_default();
     let title = Title {
-        original: OriginalTitle { text: title_text, language: title_language },
+        original:     OriginalTitle {
+            text:     title_text,
+            language: title_language,
+        },
         translations: title_translations,
     };
     let (year, show_id, ep, sort) = match kind {
         ItemKind::Episode => (
             None,
             row.get::<_, i64>(4).ok().map(|v| v as u64),
-            row.get::<_, Option<i64>>(5).ok().flatten().map(|v| v as u32),
+            row.get::<_, Option<i64>>(5)
+                .ok()
+                .flatten()
+                .map(|v| v as u32),
             row.get::<_, Option<f64>>(6).ok().flatten(),
         ),
         ItemKind::Novel | ItemKind::Movie | ItemKind::Show => (
-            row.get::<_, Option<i64>>(4).ok().flatten().map(|v| v as u16),
+            row.get::<_, Option<i64>>(4)
+                .ok()
+                .flatten()
+                .map(|v| v as u16),
             None,
             None,
             None,
         ),
         _ => (None, None, None, None),
     };
-    ItemSummary { id, year, show_id, title, ep, sort }
+    ItemSummary {
+        id,
+        year,
+        show_id,
+        title,
+        ep,
+        sort,
+    }
 }
 
 fn load_item(connection: &Connection, kind: ItemKind, id: u64) -> Result<(ItemKind, Item), RepositoryError> {
@@ -680,26 +705,36 @@ fn load_item(connection: &Connection, kind: ItemKind, id: u64) -> Result<(ItemKi
 fn item_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> Item {
     fn title_from_row(row: &rusqlite::Row<'_>, base: usize) -> Title {
         let text = row.get::<_, String>(base).unwrap_or_default();
-        let language = row.get::<_, String>(base + 1).unwrap_or_else(|_| "und".to_owned());
+        let language = row
+            .get::<_, String>(base + 1)
+            .unwrap_or_else(|_| "und".to_owned());
         let translations = row
             .get::<_, Option<String>>(base + 2)
             .ok()
             .flatten()
             .and_then(|value| serde_json::from_str::<Vec<Translation>>(&value).ok())
             .unwrap_or_default();
-        Title { original: OriginalTitle { text, language }, translations }
+        Title {
+            original: OriginalTitle { text, language },
+            translations,
+        }
     }
     fn summary_from_row(row: &rusqlite::Row<'_>, base: usize) -> Option<Title> {
         let text: Option<String> = row.get(base).ok().flatten();
         text.map(|text| {
-            let language = row.get::<_, String>(base + 1).unwrap_or_else(|_| "und".to_owned());
+            let language = row
+                .get::<_, String>(base + 1)
+                .unwrap_or_else(|_| "und".to_owned());
             let translations = row
                 .get::<_, Option<String>>(base + 2)
                 .ok()
                 .flatten()
                 .and_then(|value| serde_json::from_str::<Vec<Translation>>(&value).ok())
                 .unwrap_or_default();
-            Title { original: OriginalTitle { text, language }, translations }
+            Title {
+                original: OriginalTitle { text, language },
+                translations,
+            }
         })
     }
     fn json_vec<T: serde::de::DeserializeOwned>(row: &rusqlite::Row<'_>, index: usize) -> Vec<T> {
@@ -724,7 +759,11 @@ fn item_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> Item {
                 id,
                 title: title_from_row(row, 1),
                 nsfw: row.get::<_, i64>(4).unwrap_or(0) != 0,
-                year: row.get::<_, Option<i64>>(5).ok().flatten().map(|v| v as u16),
+                year: row
+                    .get::<_, Option<i64>>(5)
+                    .ok()
+                    .flatten()
+                    .map(|v| v as u16),
                 authors: json_vec(row, 6),
                 platforms: json_vec(row, 7),
                 summary: summary_from_row(row, 8),
@@ -747,7 +786,11 @@ fn item_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> Item {
                 id,
                 title: title_from_row(row, 1),
                 nsfw: row.get::<_, i64>(4).unwrap_or(0) != 0,
-                year: row.get::<_, Option<i64>>(5).ok().flatten().map(|v| v as u16),
+                year: row
+                    .get::<_, Option<i64>>(5)
+                    .ok()
+                    .flatten()
+                    .map(|v| v as u16),
                 languages: json_vec(row, 6),
                 platform: row.get::<_, Option<String>>(7).ok().flatten(),
                 date: row.get::<_, Option<String>>(8).ok().flatten(),
@@ -778,7 +821,11 @@ fn item_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> Item {
                 id,
                 title: title_from_row(row, 1),
                 nsfw: row.get::<_, i64>(4).unwrap_or(0) != 0,
-                year: row.get::<_, Option<i64>>(5).ok().flatten().map(|v| v as u16),
+                year: row
+                    .get::<_, Option<i64>>(5)
+                    .ok()
+                    .flatten()
+                    .map(|v| v as u16),
                 languages: json_vec(row, 6),
                 platform: row.get::<_, Option<String>>(7).ok().flatten(),
                 date: row.get::<_, Option<String>>(8).ok().flatten(),
@@ -819,7 +866,11 @@ fn item_from_row(kind: ItemKind, row: &rusqlite::Row<'_>) -> Item {
                 sort: row.get::<_, f64>(7).unwrap_or(0.0),
                 ep: row.get::<_, i64>(8).unwrap_or(0) as u32,
                 airdate: row.get::<_, Option<String>>(9).ok().flatten(),
-                duration: row.get::<_, Option<i64>>(10).ok().flatten().map(|v| v as u32),
+                duration: row
+                    .get::<_, Option<i64>>(10)
+                    .ok()
+                    .flatten()
+                    .map(|v| v as u32),
                 summary: summary_from_row(row, 11),
                 downloads: json_vec(row, 14),
             })
@@ -1065,7 +1116,13 @@ fn update_item(connection: &mut Connection, _kind: ItemKind, item: &Item) -> Res
                     movie.date,
                     movie.summary.as_ref().map(|s| s.original.text.as_str()),
                     movie.summary.as_ref().map(|s| s.original.language.as_str()),
-                    json_string(&movie.summary.as_ref().map(|s| &s.translations).unwrap_or(&Vec::new())),
+                    json_string(
+                        &movie
+                            .summary
+                            .as_ref()
+                            .map(|s| &s.translations)
+                            .unwrap_or(&Vec::new())
+                    ),
                     movie.images.as_ref().map(json_string),
                     json_string(&movie.tags),
                     json_string(&movie.metadata_sources),
@@ -1110,7 +1167,13 @@ fn update_item(connection: &mut Connection, _kind: ItemKind, item: &Item) -> Res
                     show.date,
                     show.summary.as_ref().map(|s| s.original.text.as_str()),
                     show.summary.as_ref().map(|s| s.original.language.as_str()),
-                    json_string(&show.summary.as_ref().map(|s| &s.translations).unwrap_or(&Vec::new())),
+                    json_string(
+                        &show
+                            .summary
+                            .as_ref()
+                            .map(|s| &s.translations)
+                            .unwrap_or(&Vec::new())
+                    ),
                     show.images.as_ref().map(json_string),
                     json_string(&show.tags),
                     json_string(&show.metadata_sources),
@@ -1169,15 +1232,16 @@ fn update_item(connection: &mut Connection, _kind: ItemKind, item: &Item) -> Res
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use serde_json::json;
+
+    use super::*;
 
     fn temporary_database() -> PathBuf {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .expect("系统时间应晚于 UNIX 纪元")
             .as_nanos();
-        std::env::temp_dir().join(format!("source-library-test-{}-{nanos}.db", std::process::id()))
+        std::env::temp_dir().join(format!("xindex-test-{}-{nanos}.db", std::process::id()))
     }
 
     /// 单集列表必须按 `sort`、`ep` 排序：标题是任意文本，按标题排会把「第10集」排到

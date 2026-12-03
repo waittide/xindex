@@ -1,0 +1,17 @@
+[package]
+name = "xindex-plugin-translate"
+version.workspace = true
+edition.workspace = true
+description = "XIndex 翻译插件：MyMemory / Google2 / DeepL provider（stdio JSON 协议）"
+
+[[bin]]
+name = "xindex-plugin-translate"
+path = "src/main.rs"
+
+[dependencies]
+reqwest.workspace = true
+serde_json.workspace = true
+xindex-plugin-protocol = { path = "../protocol" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
