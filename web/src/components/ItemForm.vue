@@ -12,11 +12,12 @@ import { t, resourceLabelKey } from '../i18n'
 import { localizeTitle } from '../i18n'
 import {
   METADATA_CATEGORY_IDS,
-  loadSettings,
+  enabledMetadataProviders,
+  loadProviders,
   searchMetadata,
   type MetadataCandidate,
   type MetadataCategoryId,
-  type MetadataProviderConfig,
+  type RegisteredProvider,
 } from '../settings'
 
 import type {
@@ -175,6 +176,7 @@ onMounted(() => {
       !el.closest('.searchable-select, .language-multi-select'),
   )
   firstField?.focus()
+  void loadProviderRegistry()
 })
 
 onBeforeUnmount(() => {
@@ -394,8 +396,12 @@ const importSearched = ref(false)
 const importResults = ref<MetadataCandidate[]>([])
 const importUseId = ref(false)
 const importById = ref(false)
+/** 注册表（GET /api/providers）：来源选择按分类取启用中的元数据 provider。 */
+const registeredProviders = ref<RegisteredProvider[]>([])
+const providersLoading = ref(false)
+const providersError = ref('')
 const importProviders = computed(() => {
-  const settings = loadSettings()
+  const registered = registeredProviders.value
   const category: MetadataCategoryId | null =
     props.resource === 'novel'
       ? 'novels'
@@ -404,18 +410,26 @@ const importProviders = computed(() => {
         : props.resource === 'show'
           ? 'shows'
           : null
-  if (category) {
-    return settings.metadata[category].filter((provider) => provider.enabled)
-  }
-  // 集合与单集：沿用全部分类下已启用的数据源
-  const byId = new Map<string, MetadataProviderConfig>()
-  for (const id of METADATA_CATEGORY_IDS) {
-    for (const provider of settings.metadata[id]) {
-      if (provider.enabled && !byId.has(provider.id)) byId.set(provider.id, provider)
-    }
-  }
-  return [...byId.values()]
+  const enabledIds = new Set(
+    category
+      ? enabledMetadataProviders(category).map((provider) => provider.id)
+      : METADATA_CATEGORY_IDS.flatMap((id) => enabledMetadataProviders(id)).map(
+          (provider) => provider.id,
+        ),
+  )
+  return registered.filter((provider) => enabledIds.has(provider.id))
 })
+async function loadProviderRegistry() {
+  providersLoading.value = true
+  providersError.value = ''
+  try {
+    registeredProviders.value = await loadProviders()
+  } catch (error) {
+    providersError.value = error instanceof Error ? error.message : String(error)
+  } finally {
+    providersLoading.value = false
+  }
+}
 const importProviderId = ref('')
 watch(
   importProviders,
@@ -698,6 +712,10 @@ function submit() {
           </button>
           <div v-if="importOpen" class="import-body">
             <p class="import-hint">{{ t('importHint') }}</p>
+            <p v-if="providersLoading" class="empty-inline">{{ t('loading') }}</p>
+            <p v-else-if="providersError" class="empty-inline">
+              {{ t('settingsProvidersFailed', { message: providersError }) }}
+            </p>
             <div class="import-options">
               <div class="import-mode" role="group">
                 <button
@@ -724,7 +742,7 @@ function submit() {
               <SearchableSelect
                 v-if="importProviders.length"
                 v-model="importProviderId"
-                :options="importProviders.map((provider) => ({ value: provider.id, label: provider.label }))"
+                :options="importProviders.map((provider) => ({ value: provider.id, label: provider.name }))"
                 :label="t('settingsDataSource')"
               />
               <input

@@ -67,8 +67,8 @@ const BUILTIN_THEMES: Theme[] = [
   { id: 'mocha', name: 'Mocha', mode: 'dark', flavor: 'mocha', accents: [...ACCENT_NAMES], custom: false },
 ]
 
-const THEMES_KEY = 'source-library-custom-themes'
-const STATE_KEY = 'source-library-theme-state'
+const THEMES_KEY = 'xindex-custom-themes'
+const STATE_KEY = 'xindex-theme-state'
 
 function defaultState(): ThemeState {
   return { selectedThemeId: 'mocha', accentIndex: 3, displayMode: 'system' }

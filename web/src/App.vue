@@ -18,12 +18,17 @@ import {
 
 import { getStats, RESOURCE_APIS } from './api'
 import {
+  loadProviders,
   loadSettings,
   saveSettings,
   searchMetadata,
+  setTranslationProvider,
+  toggleMetadataProvider,
   translateText,
   type MetadataCandidate,
   type MetadataCategoryId,
+  type ProviderField,
+  type RegisteredProvider,
 } from './settings'
 import {
   ACCENT_NAMES,
@@ -308,11 +313,86 @@ const darkThemes = computed(() => themeList.value.filter((theme) => theme.mode =
 const customThemeFlavors = computed<Flavor[]>(() =>
   customThemeMode.value === 'light' ? ['latte'] : ['frappe', 'macchiato', 'mocha'],
 )
-function enableOnlyTranslation(id: string) {
-  for (const provider of settingsForm.translation) provider.enabled = provider.id === id
-  saveSettings({ ...settingsForm })
-}
 const settingsForm = reactive(loadSettings())
+// 注册表（GET /api/providers）：翻译 / 元数据列表与配置字段完全由它驱动
+const registeredProviders = ref<RegisteredProvider[]>([])
+const providersLoading = ref(false)
+const providersError = ref('')
+const translationProviders = computed(() =>
+  registeredProviders.value.filter((provider) => provider.kind === 'translate'),
+)
+const metadataProvidersByCategory = computed(() => {
+  const grouped = {} as Record<MetadataCategoryId, RegisteredProvider[]>
+  for (const category of METADATA_CATEGORIES) {
+    grouped[category.id] = registeredProviders.value.filter(
+      (provider) =>
+        provider.kind === 'metadata' && (provider.categories ?? []).includes(category.id),
+    )
+  }
+  return grouped
+})
+function isProviderEnabled(id: string): boolean {
+  return settingsForm.providers[id]?.enabled === true
+}
+/** 元数据 provider 在指定分类下是否启用（旧 UI 的「每分类开关」语义）。 */
+function isMetadataProviderEnabled(id: string, category: MetadataCategoryId): boolean {
+  return settingsForm.providers[id]?.categories?.[category] === true
+}
+/** 保证每个注册表 provider 在表单中有可绑定的条目，缺省值取自 config[].default。 */
+function ensureProviderEntries() {
+  for (const provider of registeredProviders.value) {
+    let entry = settingsForm.providers[provider.id]
+    if (!entry) {
+      entry = { enabled: false, categories: {}, values: {} }
+      settingsForm.providers[provider.id] = entry
+    }
+    for (const field of provider.config ?? []) {
+      if (entry.values[field.key] === undefined) entry.values[field.key] = field.default ?? ''
+    }
+  }
+}
+/** 保存当前编辑，再从存储重新载入，供存储写操作后同步界面。 */
+function refreshSettingsForm() {
+  settingsForm.providers = loadSettings().providers
+  ensureProviderEntries()
+}
+async function loadProviderRegistry() {
+  providersLoading.value = true
+  providersError.value = ''
+  try {
+    registeredProviders.value = await loadProviders()
+    ensureProviderEntries()
+  } catch (error) {
+    providersError.value = errorMessage(error)
+  } finally {
+    providersLoading.value = false
+  }
+}
+function enableOnlyTranslation(id: string) {
+  saveSettings({ ...settingsForm })
+  setTranslationProvider(id)
+  refreshSettingsForm()
+}
+function setMetadataProviderEnabled(
+  categoryId: MetadataCategoryId,
+  providerId: string,
+  enabled: boolean,
+) {
+  saveSettings({ ...settingsForm })
+  toggleMetadataProvider(providerId, categoryId, enabled)
+  refreshSettingsForm()
+}
+/** 配置字段文案：endpoint/key/model 沿用既有 i18n，其余用注册表 label。 */
+function providerFieldLabel(field: ProviderField, metadata = false): string {
+  if (field.key === 'endpoint') return t('settingsEndpoint')
+  if (field.key === 'key') return metadata ? t('settingsApiKeyOptional') : t('settingsApiKey')
+  if (field.key === 'model') return t('settingsModel')
+  return field.label ?? field.key
+}
+/** 供模板 v-model 绑定的可赋值配置对象（条目已在注册表加载时初始化）。 */
+function providerConfigValues(provider: RegisteredProvider): Record<string, string> {
+  return settingsForm.providers[provider.id]?.values ?? {}
+}
 const savingSettings = ref(false)
 const testingTranslationId = ref('')
 const searchingMetadata = ref(false)
@@ -455,7 +535,9 @@ async function testTranslationNow(providerId: string) {
 }
 
 async function testMetadataNow(categoryId: MetadataCategoryId, providerId: string) {
-	const provider = settingsForm.metadata[categoryId].find((entry) => entry.id === providerId)
+	const provider = metadataProvidersByCategory.value[categoryId].find(
+		(entry) => entry.id === providerId,
+	)
 	if (!provider) return
 	if (!metadataKeyword.value.trim()) {
 		notify('warning', t('settingsKeyword') + '？')
@@ -753,6 +835,7 @@ function memberName(id: number): string {
 onMounted(() => {
   void initThemeSystem()
   void refreshStats()
+  void loadProviderRegistry()
 })
 </script>
 
@@ -762,8 +845,7 @@ onMounted(() => {
       <div class="brand">
         <span class="brand__mark tone-accent">源</span>
         <div class="brand__copy">
-          <strong>Source Library</strong>
-          <small>{{ t('brandSubtitle') }}</small>
+          <strong>XIndex</strong>
         </div>
       </div>
 
@@ -877,14 +959,24 @@ onMounted(() => {
             <h3>{{ t('settingsTabsTranslation') }}</h3>
             <p class="settings-hint">{{ t('settingsTranslateHint') }}</p>
             <p class="settings-note">{{ t('translationSingle') }}</p>
-            <div class="provider-list">
+            <p v-if="providersLoading" class="settings-state">{{ t('settingsProvidersLoading') }}</p>
+            <div v-else-if="providersError" class="settings-state settings-state--error">
+              <span>{{ t('settingsProvidersFailed', { message: providersError }) }}</span>
+              <button class="settings-action" type="button" @click="loadProviderRegistry">
+                {{ t('retry') }}
+              </button>
+            </div>
+            <p v-else-if="!translationProviders.length" class="settings-no-config">
+              {{ t('settingsNoProviders') }}
+            </p>
+            <div v-else class="provider-list">
               <article
-                v-for="provider in settingsForm.translation"
+                v-for="provider in translationProviders"
                 :key="provider.id"
                 class="provider-row"
                 :class="{
                   'is-expanded': expandedProvider === provider.id,
-                  'is-enabled': provider.enabled,
+                  'is-enabled': isProviderEnabled(provider.id),
                 }"
                 :title="t('expandHint')"
                 @click="expandedProvider = expandedProvider === provider.id ? '' : provider.id"
@@ -893,13 +985,13 @@ onMounted(() => {
                   <input
                     type="radio"
                     name="translation-provider"
-                    :checked="provider.enabled"
+                    :checked="isProviderEnabled(provider.id)"
                     @change="enableOnlyTranslation(provider.id)"
                   />
                   <span class="switch-toggle__track" aria-hidden="true" />
                 </label>
-                <strong class="provider-row__name">{{ provider.label }}</strong>
-                <span v-if="provider.enabled" class="provider-status">{{
+                <strong class="provider-row__name">{{ provider.name }}</strong>
+                <span v-if="isProviderEnabled(provider.id)" class="provider-status">{{
                   t('settingsEnabled')
                 }}</span>
                 <div class="provider-actions" @click.stop>
@@ -921,111 +1013,129 @@ onMounted(() => {
                   </button>
                 </div>
                 <div v-if="expandedProvider === provider.id" class="provider-config" @click.stop>
-                  <p
-                    v-if="provider.id === 'google2' || provider.id === 'mymemory'"
-                    class="settings-no-config"
-                  >
+                  <p v-if="!(provider.config?.length)" class="settings-no-config">
                     {{ t('settingsNoConfig') }}
                   </p>
-                  <template v-else>
-                    <label class="settings-field">
-                      <span>{{ t('settingsEndpoint') }}</span>
-                      <input
-                        v-model="provider.endpoint"
-                        :placeholder="provider.id === 'openai' ? 'https://api.openai.com/v1' : 'https://api-free.deepl.com'"
-                      />
-                    </label>
-                    <label class="settings-field">
-                      <span>{{ t('settingsApiKey') }}</span>
-                      <input v-model="provider.key" type="password" autocomplete="off" placeholder="…" />
-                    </label>
-                    <label v-if="provider.id === 'openai'" class="settings-field">
-                      <span>{{ t('settingsModel') }}</span>
-                      <input v-model="provider.model" placeholder="gpt-4o-mini" />
-                    </label>
-                  </template>
+                  <label
+                    v-for="field in provider.config ?? []"
+                    :key="field.key"
+                    class="settings-field"
+                  >
+                    <span>{{ providerFieldLabel(field) }}</span>
+                    <input
+                      v-model="providerConfigValues(provider)[field.key]"
+                      :type="field.type === 'password' ? 'password' : 'text'"
+                      :autocomplete="field.type === 'password' ? 'off' : 'on'"
+                      :placeholder="field.default ?? ''"
+                    />
+                  </label>
                 </div>
               </article>
             </div>          </div>
           <div v-else-if="settingsTab === 'metadata'" class="settings-section">
             <h3>{{ t('settingsTabsMetadata') }}</h3>
             <p class="settings-hint">{{ t('settingsMetadataHint') }}</p>
-            <div
-              v-for="category in METADATA_CATEGORIES"
-              :key="category.id"
-              class="metadata-category"
-            >
-              <h4>{{ t(category.labelKey) }}</h4>
-              <div class="provider-list">
-                <article
-                  v-for="provider in settingsForm.metadata[category.id]"
-                  :key="provider.id"
-                  class="provider-row"
-                  :class="{
-                    'is-expanded': expandedProvider === categoryKey(category.id, provider.id),
-                    'is-enabled': provider.enabled,
-                  }"
-                  :title="t('expandHint')"
-                  @click="expandedProvider = expandedProvider === categoryKey(category.id, provider.id) ? '' : categoryKey(category.id, provider.id)"
+            <p v-if="providersLoading" class="settings-state">{{ t('settingsProvidersLoading') }}</p>
+            <div v-else-if="providersError" class="settings-state settings-state--error">
+              <span>{{ t('settingsProvidersFailed', { message: providersError }) }}</span>
+              <button class="settings-action" type="button" @click="loadProviderRegistry">
+                {{ t('retry') }}
+              </button>
+            </div>
+            <template v-else>
+              <div
+                v-for="category in METADATA_CATEGORIES"
+                :key="category.id"
+                class="metadata-category"
+              >
+                <h4>{{ t(category.labelKey) }}</h4>
+                <p
+                  v-if="!metadataProvidersByCategory[category.id].length"
+                  class="settings-no-config"
                 >
-                  <label class="switch-toggle" @click.stop>
-                    <input v-model="provider.enabled" type="checkbox" />
-                    <span class="switch-toggle__track" aria-hidden="true" />
-                  </label>
-                  <strong class="provider-row__name">{{ provider.label }}</strong>
-                  <span v-if="provider.enabled" class="provider-status">{{
-                    t('settingsEnabled')
-                  }}</span>
-                  <div class="provider-actions" @click.stop>
-                    <button
-                      class="settings-action"
-                      type="button"
-                      :disabled="searchingMetadata"
-                      @click="testMetadataNow(category.id, provider.id)"
-                    >
-                      {{ searchingMetadata ? t('settingsSearching') : t('test') }}
-                    </button>
-                    <button
-                      class="settings-action"
-                      type="button"
-                      :disabled="savingSettings"
-                      @click="saveSettingsNow"
-                    >
-                      {{ t('save') }}
-                    </button>
-                  </div>
-                  <div
-                    v-if="expandedProvider === categoryKey(category.id, provider.id)"
-                    class="provider-config"
-                    @click.stop
+                  {{ t('settingsNoProviders') }}
+                </p>
+                <div v-else class="provider-list">
+                  <article
+                    v-for="provider in metadataProvidersByCategory[category.id]"
+                    :key="provider.id"
+                    class="provider-row"
+                    :class="{
+                      'is-expanded': expandedProvider === categoryKey(category.id, provider.id),
+                      'is-enabled': isMetadataProviderEnabled(provider.id, category.id),
+                    }"
+                    :title="t('expandHint')"
+                    @click="expandedProvider = expandedProvider === categoryKey(category.id, provider.id) ? '' : categoryKey(category.id, provider.id)"
                   >
-                    <label class="settings-field">
-                      <span>{{ t('settingsEndpoint') }}</span>
+                    <label class="switch-toggle" @click.stop>
                       <input
-                        v-model="provider.endpoint"
-                        :placeholder="provider.id === 'bangumi' ? 'https://api.bgm.tv' : 'https://api.themoviedb.org/3'"
+                        type="checkbox"
+                        :checked="isMetadataProviderEnabled(provider.id, category.id)"
+                        @change="setMetadataProviderEnabled(category.id, provider.id, !isMetadataProviderEnabled(provider.id, category.id))"
                       />
+                      <span class="switch-toggle__track" aria-hidden="true" />
                     </label>
-                    <label class="settings-field">
-                      <span>{{ t('settingsApiKeyOptional') }}</span>
-                      <input v-model="provider.key" type="password" autocomplete="off" placeholder="…" />
-                    </label>
-                    <div class="metadata-search">
-                      <input v-model="metadataKeyword" :placeholder="t('settingsKeyword')" @keydown.enter.prevent="testMetadataNow(category.id, provider.id)" />
+                    <strong class="provider-row__name">{{ provider.name }}</strong>
+                    <span
+                      v-if="isMetadataProviderEnabled(provider.id, category.id)"
+                      class="provider-status"
+                      >{{ t('settingsEnabled') }}</span
+                    >
+                    <div class="provider-actions" @click.stop>
+                      <button
+                        class="settings-action"
+                        type="button"
+                        :disabled="searchingMetadata"
+                        @click="testMetadataNow(category.id, provider.id)"
+                      >
+                        {{ searchingMetadata ? t('settingsSearching') : t('test') }}
+                      </button>
+                      <button
+                        class="settings-action"
+                        type="button"
+                        :disabled="savingSettings"
+                        @click="saveSettingsNow"
+                      >
+                        {{ t('save') }}
+                      </button>
                     </div>
-                    <div v-if="metadataResults.length" class="metadata-results">
-                      <div v-for="item in metadataResults" :key="item.source_id" class="metadata-result">
-                        <img v-if="item.image" :src="item.image" alt="" />
-                        <div>
-                          <strong>{{ item.title_cn || item.title }}</strong>
-                          <small>{{ item.date ?? '' }}</small>
+                    <div
+                      v-if="expandedProvider === categoryKey(category.id, provider.id)"
+                      class="provider-config"
+                      @click.stop
+                    >
+                      <p v-if="!(provider.config?.length)" class="settings-no-config">
+                        {{ t('settingsNoConfig') }}
+                      </p>
+                      <label
+                        v-for="field in provider.config ?? []"
+                        :key="field.key"
+                        class="settings-field"
+                      >
+                        <span>{{ providerFieldLabel(field, true) }}</span>
+                        <input
+                          v-model="providerConfigValues(provider)[field.key]"
+                          :type="field.type === 'password' ? 'password' : 'text'"
+                          :autocomplete="field.type === 'password' ? 'off' : 'on'"
+                          :placeholder="field.default ?? ''"
+                        />
+                      </label>
+                      <div class="metadata-search">
+                        <input v-model="metadataKeyword" :placeholder="t('settingsKeyword')" @keydown.enter.prevent="testMetadataNow(category.id, provider.id)" />
+                      </div>
+                      <div v-if="metadataResults.length" class="metadata-results">
+                        <div v-for="item in metadataResults" :key="item.source_id" class="metadata-result">
+                          <img v-if="item.image" :src="item.image" alt="" />
+                          <div>
+                            <strong>{{ item.title_cn || item.title }}</strong>
+                            <small>{{ item.date ?? '' }}</small>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </article>
-              </div>
-            </div>          </div>
+                  </article>
+                </div>
+              </div>            </template>          </div>
           <div v-else-if="settingsTab === 'theme'" class="settings-section">
             <h3>{{ t('settingsTabsTheme') }}</h3>
             <div class="mode-switch settings-mode" role="group" :aria-label="t('themeMode')">
@@ -1852,20 +1962,11 @@ onMounted(() => {
   font-size: 18px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 15%, transparent);
 }
-.brand__copy strong,
-.brand__copy small {
-  display: block;
-}
 .brand__copy strong {
+  display: block;
   font-family: var(--font-display);
   font-size: 14px;
   letter-spacing: 0.01em;
-}
-.brand__copy small {
-  margin-top: 2px;
-  color: var(--text-tertiary);
-  font-size: 10px;
-  letter-spacing: 0.1em;
 }
 .resource-nav {
   flex: 1;
@@ -2056,6 +2157,17 @@ onMounted(() => {
   margin: 0;
   color: var(--text-tertiary);
   font-size: 11px;
+}
+.settings-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.settings-state--error {
+  color: var(--red, var(--text-secondary));
 }
 .metadata-category {
   margin-bottom: 18px;

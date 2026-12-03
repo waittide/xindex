@@ -19,7 +19,7 @@ export const LANGUAGES = [
 
 export type LanguageCode = (typeof LANGUAGES)[number]['value']
 
-const STORAGE_KEY = 'source-library-language'
+const STORAGE_KEY = 'xindex-language'
 
 export function storedLanguage(): LanguageCode {
   const value = localStorage.getItem(STORAGE_KEY)
@@ -28,7 +28,6 @@ export function storedLanguage(): LanguageCode {
 
 const messages = {
   'zh-Hans': {
-    brandSubtitle: '资料源管理中心',
     navCategory: '资料分类',
     novels: '小说',
     movies: '电影',
@@ -250,6 +249,10 @@ const messages = {
     test: '测试',
     expandHint: '点击展开设置',
     settingsNoConfig: '此接口无需额外配置。',
+    settingsProvidersLoading: '正在加载接口列表…',
+    settingsProvidersFailed: '加载接口列表失败：{message}',
+    settingsNoProviders: '没有可用的接口。',
+    retry: '重试',
     themeColors: '主题色（各用途颜色）',
     themeColorsHint: '自定义各用途颜色（十六进制），留空使用所选主题色的默认值。',
     themeAccentList: '强调色列表',
@@ -266,7 +269,6 @@ const messages = {
     importNoProvider: '没有可用的数据源，请先在「设置」中启用元数据接口。',
   },
   'zh-Hant': {
-    brandSubtitle: '資料源管理中心',
     navCategory: '資料分類',
     novels: '小說',
     movies: '電影',
@@ -486,6 +488,10 @@ const messages = {
     test: '測試',
     expandHint: '點擊展開設定',
     settingsNoConfig: '此接口無需額外配置。',
+    settingsProvidersLoading: '正在載入接口列表…',
+    settingsProvidersFailed: '載入接口列表失敗：{message}',
+    settingsNoProviders: '沒有可用的接口。',
+    retry: '重試',
     themeColors: '主題色（各用途顏色）',
     themeColorsHint: '自訂各用途顏色（十六進位），留空使用所選主題色的預設值。',
     themeAccentList: '強調色列表',
@@ -502,7 +508,6 @@ const messages = {
     importNoProvider: '沒有可用的資料源，請先在「設定」中啟用中繼資料接口。',
   },
   ja: {
-    brandSubtitle: '資料源管理センター',
     navCategory: '資料分類',
     novels: '小説',
     movies: '映画',
@@ -722,6 +727,10 @@ const messages = {
     test: 'テスト',
     expandHint: 'クリックで展開',
     settingsNoConfig: 'このAPIは追加設定不要です。',
+    settingsProvidersLoading: 'インターフェース一覧を読み込み中…',
+    settingsProvidersFailed: 'インターフェース一覧の読み込みに失敗：{message}',
+    settingsNoProviders: '利用可能なインターフェースがありません。',
+    retry: '再試行',
     themeColors: 'テーマカラー（用途別）',
     themeColorsHint: '用途別の色を16進数で設定します。空欄なら選択したテーマカラーの既定値を使います。',
     themeAccentList: 'アクセント一覧',
@@ -738,7 +747,6 @@ const messages = {
     importNoProvider: '利用可能なデータソースがありません。「設定」でメタデータAPIを有効にしてください。',
   },
   en: {
-    brandSubtitle: 'Library Manager',
     navCategory: 'Categories',
     novels: 'Novels',
     movies: 'Movies',
@@ -960,6 +968,10 @@ const messages = {
     test: 'Test',
     expandHint: 'Click to expand',
     settingsNoConfig: 'No additional configuration needed for this API.',
+    settingsProvidersLoading: 'Loading providers…',
+    settingsProvidersFailed: 'Failed to load providers: {message}',
+    settingsNoProviders: 'No providers available.',
+    retry: 'Retry',
     themeColors: 'Theme Colors (per-role)',
     themeColorsHint: 'Set per-role colors in hex; leave empty to use the selected base color defaults.',
     themeAccentList: 'Accent List',
@@ -976,7 +988,6 @@ const messages = {
     importNoProvider: 'No data source available. Enable a metadata API in Settings first.',
   },
   ko: {
-    brandSubtitle: '자료원 관리 센터',
     navCategory: '자료 분류',
     novels: '소설',
     movies: '영화',
@@ -1196,6 +1207,10 @@ const messages = {
     test: '테스트',
     expandHint: '클릭하여 펼치기',
     settingsNoConfig: '이 API는 추가 설정이 필요 없습니다.',
+    settingsProvidersLoading: '인터페이스 목록 불러오는 중…',
+    settingsProvidersFailed: '인터페이스 목록 불러오기 실패: {message}',
+    settingsNoProviders: '사용 가능한 인터페이스가 없습니다.',
+    retry: '다시 시도',
     themeColors: '테마 색상(용도별)',
     themeColorsHint: '용도별 색상을 16진수로 설정합니다. 비우면 선택한 기본 색상의 기본값을 사용합니다.',
     themeAccentList: '강조색 목록',
