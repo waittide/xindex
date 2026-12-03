@@ -1,10 +1,4 @@
-import type {
-  DeleteResult,
-  ItemPage,
-  LibraryModel,
-  ResourceName,
-  Stats,
-} from './types'
+import type { DeleteResult, ItemPage, LibraryModel, ResourceName, Stats } from './types'
 
 interface ErrorEnvelope {
   error?: {

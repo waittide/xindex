@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { LuCheck, LuChevronDown, LuSearch } from 'vue-icons-plus/lu'
+import { computed, ref, watch } from 'vue'
+import { Check, ChevronDown, Search, X } from '@lucide/vue'
+import { cn } from '@/lib/utils'
+import { Input } from './ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 
 export interface SelectOption {
   value: string
@@ -17,6 +20,7 @@ const props = withDefaults(
     searchable?: boolean
     showSearchIcon?: boolean
     allowCustom?: boolean
+    clearable?: boolean
     disabled?: boolean
     emptyText?: string
   }>(),
@@ -25,6 +29,7 @@ const props = withDefaults(
     searchable: false,
     showSearchIcon: true,
     allowCustom: false,
+    clearable: false,
     disabled: false,
     emptyText: '没有匹配项',
   },
@@ -34,15 +39,19 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-const root = ref<HTMLElement>()
-const input = ref<HTMLInputElement>()
 const open = ref(false)
 const query = ref('')
-const highlightedIndex = ref(-1)
+
+watch(open, (isOpen) => {
+  if (!isOpen) query.value = ''
+})
 
 const selectedOption = computed(() =>
   props.options.find((option) => option.value === props.modelValue),
 )
+
+const displayText = computed(() => selectedOption.value?.label ?? (props.modelValue || ''))
+
 const filteredOptions = computed(() => {
   if (!props.searchable) return props.options
   const keyword = query.value.trim().toLowerCase()
@@ -52,9 +61,7 @@ const filteredOptions = computed(() => {
       option.label.toLowerCase().includes(keyword) || option.value.toLowerCase().includes(keyword),
   )
 })
-const inputValue = computed(() =>
-  open.value && props.searchable ? query.value : (selectedOption.value?.label ?? props.modelValue),
-)
+
 const canAddCustom = computed(
   () =>
     props.allowCustom &&
@@ -62,299 +69,105 @@ const canAddCustom = computed(
     !props.options.some((option) => option.value === query.value.trim()),
 )
 
-function openMenu() {
-  if (props.disabled) return
-  if (!open.value && props.searchable) query.value = ''
-  open.value = true
-  highlightedIndex.value = Math.max(
-    filteredOptions.value.findIndex((option) => option.value === props.modelValue),
-    0,
-  )
-}
-
-function closeMenu(commit = false) {
-  if (commit && canAddCustom.value) emit('update:modelValue', query.value.trim())
-  open.value = false
-  highlightedIndex.value = -1
-  void nextTick(() => {
-    query.value = ''
-  })
-}
-
 function selectOption(option: SelectOption) {
   if (option.disabled) return
   emit('update:modelValue', option.value)
-  closeMenu()
+  open.value = false
 }
 
-function moveHighlight(direction: 1 | -1) {
-  const { length } = filteredOptions.value
-  if (!length) return
-  highlightedIndex.value = (highlightedIndex.value + direction + length) % length
+function selectCustom() {
+  const value = query.value.trim()
+  if (!value) return
+  emit('update:modelValue', value)
+  open.value = false
 }
 
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    event.preventDefault()
-    if (!open.value) openMenu()
-    moveHighlight(event.key === 'ArrowDown' ? 1 : -1)
-    return
-  }
-  if (event.key === 'Enter') {
-    event.preventDefault()
-    const option = filteredOptions.value[highlightedIndex.value]
-    option ? selectOption(option) : closeMenu(true)
-    return
-  }
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeMenu()
-  }
+function clearValue(event: Event) {
+  event.stopPropagation()
+  emit('update:modelValue', '')
 }
-
-function onInput(event: Event) {
-  query.value = (event.target as HTMLInputElement).value
-  openMenu()
-}
-function toggleMenu() {
-  if (open.value) {
-    closeMenu()
-  } else if (props.searchable) {
-    input.value?.focus()
-  } else {
-    openMenu()
-  }
-}
-
-function onDocumentPointerDown(event: PointerEvent) {
-  if (open.value && root.value && !root.value.contains(event.target as Node)) closeMenu(true)
-}
-
-watch(
-  () => props.modelValue,
-  () => {
-    if (!open.value) query.value = ''
-  },
-)
-
-document.addEventListener('pointerdown', onDocumentPointerDown)
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointerDown))
 </script>
 
 <template>
-  <div ref="root" class="searchable-select" :class="{ 'is-open': open, 'is-disabled': disabled }">
-    <div class="searchable-select__control">
-      <LuSearch
-        v-if="searchable && open && showSearchIcon"
-        class="searchable-select__search"
-        aria-hidden="true"
-      />
-      <input
-        v-if="searchable"
-        ref="input"
+  <Popover v-model:open="open">
+    <PopoverTrigger as-child>
+      <button
+        type="button"
+        :disabled="disabled"
         :aria-label="label"
-        autocomplete="off"
-        :placeholder="placeholder"
-        :value="inputValue"
-        :disabled="disabled"
-        @focus="openMenu"
-        @input="onInput"
-        @keydown="onKeydown"
-      />
-      <button
-        v-else
-        class="searchable-select__value"
-        type="button"
-        :aria-label="label"
-        :disabled="disabled"
-        @click="openMenu"
+        class="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground shadow-xs transition-colors cursor-pointer outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {{ inputValue || placeholder }}
+        <span :class="cn('truncate text-left', !displayText && 'text-muted-foreground')">
+          {{ displayText || placeholder }}
+        </span>
+        <span class="flex shrink-0 items-center gap-1">
+          <span
+            v-if="clearable && modelValue && !disabled"
+            role="button"
+            tabindex="-1"
+            class="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            @click="clearValue"
+          >
+            <X class="size-3.5" />
+          </span>
+          <ChevronDown
+            class="size-4 text-muted-foreground transition-transform"
+            :class="open && 'rotate-180'"
+          />
+        </span>
       </button>
-      <button
-        class="searchable-select__toggle"
-        type="button"
-        :aria-label="`打开${label}选项`"
-        :disabled="disabled"
-        @click="toggleMenu"
-      >
-        <LuChevronDown aria-hidden="true" />
-      </button>
-    </div>
-    <div v-if="open" class="searchable-select__menu" role="listbox" :aria-label="label">
-      <button
-        v-for="(option, index) in filteredOptions"
-        :key="option.value"
-        class="searchable-select__option"
-        :class="{
-          'is-selected': option.value === modelValue,
-          'is-highlighted': index === highlightedIndex,
-        }"
-        type="button"
-        role="option"
-        :aria-selected="option.value === modelValue"
-        :disabled="option.disabled"
-        @mousedown.prevent="selectOption(option)"
-        @mouseenter="highlightedIndex = option.disabled ? highlightedIndex : index"
-      >
-        <span>{{ option.label }}</span>
-        <code v-if="searchable">{{ option.value }}</code>
-        <LuCheck v-if="option.value === modelValue" aria-hidden="true" />
-      </button>
-      <button
-        v-if="canAddCustom"
-        class="searchable-select__option searchable-select__option--custom"
-        type="button"
-        @mousedown.prevent="closeMenu(true)"
-      >
-        使用 <code>{{ query.trim() }}</code>
-      </button>
-      <p v-if="filteredOptions.length === 0 && !canAddCustom" class="searchable-select__empty">
-        {{ emptyText }}
-      </p>
-    </div>
-  </div>
+    </PopoverTrigger>
+    <PopoverContent align="start" class="w-(--reka-popover-trigger-width) min-w-52 p-1.5">
+      <div v-if="searchable" class="relative mb-1.5">
+        <Search
+          v-if="showSearchIcon"
+          class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          v-model="query"
+          :placeholder="placeholder"
+          :class="cn('h-8 text-xs', showSearchIcon && 'pl-8')"
+          @keydown.enter.prevent="
+            filteredOptions[0]
+              ? selectOption(filteredOptions[0])
+              : canAddCustom
+                ? selectCustom()
+                : undefined
+          "
+        />
+      </div>
+      <div class="max-h-60 overflow-y-auto space-y-0.5">
+        <button
+          v-for="option in filteredOptions"
+          :key="option.value"
+          type="button"
+          :disabled="option.disabled"
+          :class="
+            cn(
+              'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors cursor-pointer hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-45',
+              option.value === modelValue && 'bg-primary/15 text-foreground font-medium',
+            )
+          "
+          @click="selectOption(option)"
+        >
+          <span class="truncate">{{ option.label }}</span>
+          <Check v-if="option.value === modelValue" class="size-3.5 shrink-0 text-primary" />
+        </button>
+        <button
+          v-if="canAddCustom"
+          type="button"
+          class="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-primary hover:bg-accent cursor-pointer"
+          @click="selectCustom"
+        >
+          使用自定义值：{{ query.trim() }}
+        </button>
+        <div
+          v-if="filteredOptions.length === 0 && !canAddCustom"
+          class="px-2.5 py-3 text-center text-xs text-muted-foreground"
+        >
+          {{ emptyText }}
+        </div>
+      </div>
+    </PopoverContent>
+  </Popover>
 </template>
-
-<style scoped>
-.searchable-select {
-  position: relative;
-  min-width: 0;
-}
-.searchable-select__control {
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 11px;
-  border: 1px solid var(--control-border);
-  border-radius: 9px;
-  background: var(--surface-strong);
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
-}
-.searchable-select.is-open .searchable-select__control,
-.searchable-select__control:focus-within {
-  border-color: var(--accent);
-}
-.searchable-select__search {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 auto;
-  color: var(--text-tertiary);
-}
-.searchable-select input {
-  min-width: 0;
-  flex: 1;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 11px;
-  outline: 0;
-}
-.searchable-select__value {
-  min-width: 0;
-  flex: 1;
-  align-self: stretch;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 11px;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.searchable-select__toggle {
-  width: 36px;
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-tertiary);
-  cursor: pointer;
-}
-.searchable-select__value:disabled,
-.searchable-select__toggle:disabled {
-  cursor: not-allowed;
-}
-.searchable-select__toggle svg {
-  width: 15px;
-  height: 15px;
-  transition: transform 0.16s ease;
-}
-.searchable-select.is-open .searchable-select__toggle svg {
-  transform: rotate(180deg);
-}
-.searchable-select__menu {
-  position: absolute;
-  z-index: 50;
-  top: calc(100% + 6px);
-  left: 0;
-  width: max(100%, 180px);
-  max-height: 240px;
-  overflow-y: auto;
-  padding: 5px;
-  border: 1px solid var(--control-border);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 12px 28px var(--shadow);
-}
-.searchable-select__option {
-  width: 100%;
-  min-height: 32px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 10px;
-  text-align: left;
-  cursor: pointer;
-}
-.searchable-select__option:hover,
-.searchable-select__option.is-highlighted {
-  background: var(--surface-hover);
-}
-.searchable-select__option.is-selected {
-  background: var(--green-soft);
-  color: var(--accent);
-  font-weight: 750;
-}
-.searchable-select__option:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.searchable-select__option code {
-  color: var(--text-tertiary);
-  font-size: 9px;
-}
-.searchable-select__option svg {
-  width: 14px;
-  height: 14px;
-}
-.searchable-select__option--custom {
-  grid-template-columns: auto;
-  justify-content: start;
-  color: var(--accent);
-}
-.searchable-select__empty {
-  margin: 0;
-  padding: 10px;
-  color: var(--text-tertiary);
-  font-size: 10px;
-}
-</style>

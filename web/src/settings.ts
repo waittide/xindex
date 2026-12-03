@@ -85,7 +85,11 @@ function migrateSettings(raw: unknown): AppSettings {
   }
 
   // 旧结构：把 endpoint/key/model 映射进 values，启用状态按分类保留
-  const merge = (entry: LegacyProvider, keys: Array<'endpoint' | 'key' | 'model'>, category?: string) => {
+  const merge = (
+    entry: LegacyProvider,
+    keys: Array<'endpoint' | 'key' | 'model'>,
+    category?: string,
+  ) => {
     const id = entry.id
     if (!id) return
     const target = providers[id] ?? { enabled: false, categories: {}, values: {} }
@@ -141,7 +145,11 @@ function seedSettings(): AppSettings {
   return {
     providers: {
       mymemory: { enabled: true, categories: {}, values: {} },
-      bangumi: { enabled: false, categories: { novels: true, movies: true, shows: true }, values: {} },
+      bangumi: {
+        enabled: false,
+        categories: { novels: true, movies: true, shows: true },
+        values: {},
+      },
     },
   }
 }
@@ -165,8 +173,12 @@ export function saveSettings(settings: AppSettings): void {
 let providersCache: RegisteredProvider[] | null = null
 let providersRequest: Promise<RegisteredProvider[]> | null = null
 
-/** 加载 provider 注册表；请求失败时抛错，由调用方呈现错误态。结果会被缓存。 */
-export function loadProviders(): Promise<RegisteredProvider[]> {
+/** 加载 provider 注册表；请求失败时抛错，由调用方呈现错误态。结果会被缓存，force=true 时强制刷新。 */
+export function loadProviders(force = false): Promise<RegisteredProvider[]> {
+  if (force) {
+    providersCache = null
+    providersRequest = null
+  }
   if (providersCache) return Promise.resolve(providersCache)
   if (!providersRequest) {
     providersRequest = (async () => {
@@ -185,9 +197,7 @@ export function loadProviders(): Promise<RegisteredProvider[]> {
       } | null
       if (!response.ok) {
         providersRequest = null
-        throw new Error(
-          payload?.error?.message ?? `加载接口列表失败：${response.status}`,
-        )
+        throw new Error(payload?.error?.message ?? `加载接口列表失败：${response.status}`)
       }
       providersCache = Array.isArray(payload?.items) ? payload.items : []
       return providersCache
@@ -213,7 +223,9 @@ export function enabledTranslationProvider(): RegisteredProvider | undefined {
 
 /** 指定分类下已启用的元数据 provider。 */
 export function enabledMetadataProviders(category: MetadataCategoryId): RegisteredProvider[] {
-  return providersOfKind('metadata').filter((provider) => isMetadataProviderEnabled(provider.id, category))
+  return providersOfKind('metadata').filter((provider) =>
+    isMetadataProviderEnabled(provider.id, category),
+  )
 }
 
 /** provider 是否已启用（翻译看 enabled；元数据看是否至少启用了一个分类）。 */
