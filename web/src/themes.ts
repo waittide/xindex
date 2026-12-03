@@ -61,10 +61,38 @@ export interface ThemeState {
 }
 
 const BUILTIN_THEMES: Theme[] = [
-  { id: 'latte', name: 'Latte', mode: 'light', flavor: 'latte', accents: [...ACCENT_NAMES], custom: false },
-  { id: 'frappe', name: 'Frappé', mode: 'dark', flavor: 'frappe', accents: [...ACCENT_NAMES], custom: false },
-  { id: 'macchiato', name: 'Macchiato', mode: 'dark', flavor: 'macchiato', accents: [...ACCENT_NAMES], custom: false },
-  { id: 'mocha', name: 'Mocha', mode: 'dark', flavor: 'mocha', accents: [...ACCENT_NAMES], custom: false },
+  {
+    id: 'latte',
+    name: 'Latte',
+    mode: 'light',
+    flavor: 'latte',
+    accents: [...ACCENT_NAMES],
+    custom: false,
+  },
+  {
+    id: 'frappe',
+    name: 'Frappé',
+    mode: 'dark',
+    flavor: 'frappe',
+    accents: [...ACCENT_NAMES],
+    custom: false,
+  },
+  {
+    id: 'macchiato',
+    name: 'Macchiato',
+    mode: 'dark',
+    flavor: 'macchiato',
+    accents: [...ACCENT_NAMES],
+    custom: false,
+  },
+  {
+    id: 'mocha',
+    name: 'Mocha',
+    mode: 'dark',
+    flavor: 'mocha',
+    accents: [...ACCENT_NAMES],
+    custom: false,
+  },
 ]
 
 const THEMES_KEY = 'xindex-custom-themes'
@@ -108,9 +136,10 @@ export function loadThemeState(): ThemeState {
       selectedThemeId:
         typeof parsed.selectedThemeId === 'string' ? parsed.selectedThemeId : 'mocha',
       accentIndex: typeof parsed.accentIndex === 'number' ? parsed.accentIndex : 3,
-      displayMode: parsed.displayMode === 'light' || parsed.displayMode === 'dark'
-        ? parsed.displayMode
-        : 'system',
+      displayMode:
+        parsed.displayMode === 'light' || parsed.displayMode === 'dark'
+          ? parsed.displayMode
+          : 'system',
     }
     const theme = getTheme(state.selectedThemeId)
     if (!theme.accents[state.accentIndex]) state.accentIndex = 0
@@ -128,7 +157,9 @@ export function saveThemeState(state: ThemeState): void {
 export function resolveFlavor(flavor: Flavor, mode: DisplayMode): Flavor {
   const preferLight =
     mode === 'light' ||
-    (mode === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches)
+    (mode === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: light)').matches)
   if (preferLight) return 'latte'
   return flavor === 'latte' ? 'mocha' : flavor
 }
@@ -138,13 +169,13 @@ export function applyAccent(accent: AccentName | string): void {
   root.classList.remove(...ACCENT_NAMES.map((name) => `accent-${name}`))
   if (ACCENT_NAMES.includes(accent as AccentName)) {
     root.classList.add(`accent-${accent}`)
-    root.style.removeProperty('--accent')
+    root.style.removeProperty('--ctp-accent')
   } else {
-    root.style.setProperty('--accent', accent)
+    root.style.setProperty('--ctp-accent', accent)
   }
 }
 
-/** 应用当前主题：flavor class + 强调色。 */
+/** 应用当前主题：flavor class + dark class + 强调色。 */
 export function applyTheme(): void {
   const state = loadThemeState()
   const theme = getTheme(state.selectedThemeId)
@@ -152,6 +183,7 @@ export function applyTheme(): void {
   const root = document.documentElement
   root.classList.remove(...FLAVORS.map((name) => `theme-${name}`))
   root.classList.add(`theme-${flavor}`)
+  root.classList.toggle('dark', flavor !== 'latte')
   const accent = theme.accents[state.accentIndex] ?? theme.accents[0]
   if (accent) applyAccent(accent)
   const colors = theme.colors ?? {}

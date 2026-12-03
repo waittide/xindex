@@ -1,13 +1,13 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
 @import '@catppuccin/palette/css/catppuccin.css';
 
-:root {
-  --font-sans: Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-  font-family: var(--font-sans);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
+@custom-variant dark (&:is(.dark *));
 
+/* ============================================================================
+ * Catppuccin 4 Flavors -> CSS Variables
+ * ========================================================================== */
+:root,
 :root.theme-latte {
   --rosewater: var(--ctp-latte-rosewater);
   --flamingo: var(--ctp-latte-flamingo);
@@ -35,6 +35,8 @@
   --base: var(--ctp-latte-base);
   --mantle: var(--ctp-latte-mantle);
   --crust: var(--ctp-latte-crust);
+  --on-primary: var(--ctp-latte-base);
+  --on-destructive: var(--ctp-latte-base);
   color-scheme: light;
 }
 
@@ -65,6 +67,8 @@
   --base: var(--ctp-frappe-base);
   --mantle: var(--ctp-frappe-mantle);
   --crust: var(--ctp-frappe-crust);
+  --on-primary: var(--ctp-frappe-crust);
+  --on-destructive: var(--ctp-frappe-crust);
   color-scheme: dark;
 }
 
@@ -95,6 +99,8 @@
   --base: var(--ctp-macchiato-base);
   --mantle: var(--ctp-macchiato-mantle);
   --crust: var(--ctp-macchiato-crust);
+  --on-primary: var(--ctp-macchiato-crust);
+  --on-destructive: var(--ctp-macchiato-crust);
   color-scheme: dark;
 }
 
@@ -125,137 +131,185 @@
   --base: var(--ctp-mocha-base);
   --mantle: var(--ctp-mocha-mantle);
   --crust: var(--ctp-mocha-crust);
+  --on-primary: var(--ctp-mocha-crust);
+  --on-destructive: var(--ctp-mocha-crust);
   color-scheme: dark;
 }
 
+/* Accent classes */
+:root {
+  --ctp-accent: var(--mauve);
+}
 :root.accent-rosewater {
-  --accent: var(--rosewater);
+  --ctp-accent: var(--rosewater);
 }
 :root.accent-flamingo {
-  --accent: var(--flamingo);
+  --ctp-accent: var(--flamingo);
 }
 :root.accent-pink {
-  --accent: var(--pink);
+  --ctp-accent: var(--pink);
 }
 :root.accent-mauve {
-  --accent: var(--mauve);
+  --ctp-accent: var(--mauve);
 }
 :root.accent-red {
-  --accent: var(--red);
+  --ctp-accent: var(--red);
 }
 :root.accent-maroon {
-  --accent: var(--maroon);
+  --ctp-accent: var(--maroon);
 }
 :root.accent-peach {
-  --accent: var(--peach);
+  --ctp-accent: var(--peach);
 }
 :root.accent-yellow {
-  --accent: var(--yellow);
+  --ctp-accent: var(--yellow);
 }
 :root.accent-green {
-  --accent: var(--green-color);
+  --ctp-accent: var(--green-color);
 }
 :root.accent-teal {
-  --accent: var(--teal);
+  --ctp-accent: var(--teal);
 }
 :root.accent-sky {
-  --accent: var(--sky);
+  --ctp-accent: var(--sky);
 }
 :root.accent-sapphire {
-  --accent: var(--sapphire);
+  --ctp-accent: var(--sapphire);
 }
 :root.accent-blue {
-  --accent: var(--blue);
+  --ctp-accent: var(--blue);
 }
 :root.accent-lavender {
-  --accent: var(--lavender);
+  --ctp-accent: var(--lavender);
 }
 
+/* ============================================================================
+ * shadcn-vue Semantic Design Tokens mapped to Catppuccin
+ * ========================================================================== */
 :root {
-  --ink: var(--text);
-  --muted: var(--overlay1);
-  --line: var(--surface1);
-  --paper: var(--base);
-  --surface: var(--mantle);
-  --surface-strong: var(--surface0);
-  --surface-subtle: var(--surface0);
-  --surface-hover: var(--surface1);
-  --surface-active: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --radius: 0.625rem;
+  --background: var(--base);
+  --foreground: var(--text);
+  --card: var(--mantle);
+  --card-foreground: var(--text);
+  --popover: var(--mantle);
+  --popover-foreground: var(--text);
+  --primary: var(--ctp-accent);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface0);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface0);
+  --muted-foreground: var(--subtext0);
+  --accent: var(--surface1);
+  --accent-foreground: var(--text);
+  --destructive: var(--red);
+  --destructive-foreground: var(--on-destructive);
+  --border: var(--surface1);
+  --input: var(--surface2);
+  --ring: var(--ctp-accent);
   --sidebar: var(--mantle);
-  --control-border: var(--surface2);
-  --text-secondary: var(--subtext1);
-  --text-tertiary: var(--subtext0);
-  --green: var(--accent);
-  --green-strong: var(--accent);
-  --green-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
-  --danger: var(--red);
-  --danger-soft: color-mix(in srgb, var(--red) 16%, var(--surface));
-  --success-soft: color-mix(in srgb, var(--green-color) 16%, var(--surface));
-  --warning-soft: color-mix(in srgb, var(--yellow) 16%, var(--surface));
-  --overlay: color-mix(in srgb, var(--crust) 78%, transparent);
-  --shadow: color-mix(in srgb, var(--crust) 42%, transparent);
+  --sidebar-foreground: var(--text);
+  --sidebar-border: var(--surface1);
 }
 
-.tone-accent {
-  --tone: var(--accent);
-  --tone-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
-}
-.tone-success {
-  --tone: var(--green-color);
-  --tone-soft: color-mix(in srgb, var(--green-color) 16%, var(--surface));
-}
-.tone-warning {
-  --tone: var(--yellow);
-  --tone-soft: color-mix(in srgb, var(--yellow) 16%, var(--surface));
-}
-.tone-danger {
-  --tone: var(--red);
-  --tone-soft: color-mix(in srgb, var(--red) 16%, var(--surface));
-}
-.tone-info {
-  --tone: var(--blue);
-  --tone-soft: color-mix(in srgb, var(--blue) 16%, var(--surface));
-}
-.tone-muted {
-  --tone: var(--overlay2);
-  --tone-soft: var(--surface0);
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-ctp-green: var(--green-color);
+  --color-ctp-yellow: var(--yellow);
+  --color-ctp-peach: var(--peach);
+  --color-ctp-red: var(--red);
+  --color-ctp-blue: var(--blue);
+  --color-ctp-mauve: var(--mauve);
+  --color-ctp-teal: var(--teal);
+  --color-ctp-sky: var(--sky);
+  --color-ctp-pink: var(--pink);
+  --color-ctp-surface0: var(--surface0);
+  --color-ctp-surface1: var(--surface1);
+  --color-ctp-surface2: var(--surface2);
+  --color-ctp-overlay0: var(--overlay0);
+  --color-ctp-overlay1: var(--overlay1);
+  --color-ctp-subtext0: var(--subtext0);
+  --color-ctp-subtext1: var(--subtext1);
+  --color-ctp-crust: var(--crust);
+  --color-ctp-mantle: var(--mantle);
 }
 
-* {
-  box-sizing: border-box;
-}
-html,
-body,
-#app {
-  min-width: 320px;
-  min-height: 100%;
-  margin: 0;
-}
-body {
-  min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-button,
-input {
-  font-family: inherit;
-}
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-color: var(--accent);
-}
-a:focus-visible,
-summary:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 34%, transparent);
-  outline-offset: 2px;
-}
-code {
-  font-family: 'SFMono-Regular', Consolas, monospace;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #app {
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground;
+    font-family:
+      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC',
+      'Microsoft YaHei', sans-serif;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  /* 统一跨平台滚动条外观，避免原生 OS 滚动条差异 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--surface2);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--overlay0);
+  }
+
+  /* 隐藏原生 number spinner（尽管表单已禁止使用原生控件） */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
 }
