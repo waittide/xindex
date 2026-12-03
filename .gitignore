@@ -1,6 +1,8 @@
 /target
+/.worktree
 /web/node_modules
 /web/dist
-/library.db
-/library.db-*
+/web/dist-static
+/index.db
+/index.db-*
 .DS_Store
