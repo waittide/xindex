@@ -15,6 +15,7 @@ use tokio::sync::RwLock;
 use tracing::error;
 
 use crate::{
+    calendar::{CalendarManifest, CalendarYearData},
     models::{Episode, Item, ItemKind, Movie, MovieCollection, Novel, NovelCollection, Show, ShowCollection},
     plugins::{PluginRegistry, ProviderEntry},
     proxy,
@@ -166,6 +167,8 @@ pub fn router(database_path: PathBuf, plugin_paths: Vec<PathBuf>) -> Router {
                 .delete(delete_typed::<Episode>),
         )
         .route("/api/stats", get(get_stats))
+        .route("/api/calendar/meta", get(get_calendar_meta))
+        .route("/api/calendar/{year}", get(get_calendar_year))
         .route("/api/health", get(health))
         .route("/api/providers", get(list_providers))
         .route("/api/translate", axum::routing::post(proxy::translate))
@@ -322,6 +325,23 @@ async fn delete_typed<T: ApiModel>(
 
 async fn get_stats(State(state): State<AppState>) -> Result<Json<Stats>, ApiError> {
     Ok(Json(state.repository.stats()?))
+}
+
+async fn get_calendar_meta(State(state): State<AppState>) -> Result<Json<CalendarManifest>, ApiError> {
+    Ok(Json(state.repository.calendar_manifest()?))
+}
+
+async fn get_calendar_year(
+    State(state): State<AppState>,
+    Path(year): Path<u16>,
+) -> Result<Json<CalendarYearData>, ApiError> {
+    if !(1..=9999).contains(&year) {
+        return Err(ApiError::new(
+            StatusCode::BAD_REQUEST,
+            format!("年份必须在 1 至 9999 之间，实际为 {year}"),
+        ));
+    }
+    Ok(Json(state.repository.calendar_year(year)?))
 }
 
 async fn health() -> Json<serde_json::Value> {

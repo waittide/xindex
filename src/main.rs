@@ -1,6 +1,6 @@
 use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
 
-use clap::{Parser, error::ErrorKind};
+use clap::{Parser, Subcommand, error::ErrorKind};
 use tracing::{error, info, warn};
 use xindex::api;
 
@@ -9,10 +9,10 @@ use xindex::api;
     name = "xindex",
     version,
     about = "资料源管理后端服务",
-    override_usage = "xindex [选项]",
+    override_usage = "xindex [选项] [子命令]",
     disable_help_flag = true,
     disable_version_flag = true,
-    help_template = "{about-with-newline}\n用法：{usage}\n\n选项：\n{options}"
+    help_template = "{about-with-newline}\n用法：{usage}\n\n选项：\n{options}\n\n子命令：\n{subcommands}"
 )]
 struct Cli {
     /// 后端监听的主机和端口（默认：127.0.0.1:6543）
@@ -26,12 +26,16 @@ struct Cli {
     addr: SocketAddr,
 
     /// SQLite 资料库文件路径（默认：当前目录下的 index.db）
-    #[arg(short = 'd', long, value_name = "文件")]
+    #[arg(short = 'd', long, global = true, value_name = "文件")]
     database: Option<PathBuf>,
 
     /// 插件可执行文件或插件目录（可重复；默认扫描宿主所在目录里的 xindex-plugin-*）
     #[arg(short = 'P', long = "plugin", value_name = "路径")]
     plugin: Vec<PathBuf>,
+
+    /// 子命令（省略则启动后端 HTTP 服务）
+    #[command(subcommand)]
+    command: Option<CliCommand>,
 
     /// 显示帮助信息
     #[arg(short = 'h', long, action = clap::ArgAction::Help)]
@@ -40,6 +44,16 @@ struct Cli {
     /// 显示版本信息
     #[arg(short = 'V', long, action = clap::ArgAction::Version)]
     version: Option<bool>,
+}
+
+#[derive(Debug, Subcommand)]
+enum CliCommand {
+    /// 导出静态日历站点所需的按年 JSON 数据
+    ExportStatic {
+        /// 输出目录（默认：当前目录下的 static-data）
+        #[arg(short = 'o', long, default_value = "static-data", value_name = "目录")]
+        output: PathBuf,
+    },
 }
 
 fn parse_cli() -> Result<Cli, ExitCode> {
@@ -97,9 +111,27 @@ async fn run(cli: Cli) -> Result<(), String> {
             .map_err(|error| format!("无法获取当前目录：{error}"))?
             .join(xindex::repository::DEFAULT_DATABASE_FILE),
     };
-    xindex::repository::LibraryRepository::new(database.clone())
+    let repository = xindex::repository::LibraryRepository::new(database.clone());
+    repository
         .open()
         .map_err(|error| format!("无法初始化资料库 {}：{error}", database.display()))?;
+
+    if let Some(CliCommand::ExportStatic { output }) = cli.command {
+        let report = repository
+            .export_static(&output)
+            .map_err(|error| format!("导出静态数据失败：{error}"))?;
+        info!(
+            "已导出静态日历数据至 {}：共 {} 条记录，覆盖 {} 个年份（{} ~ {}），另有 {} 条无日期记录",
+            output.display(),
+            report.total_items,
+            report.total_years,
+            report.min_date.as_deref().unwrap_or("-"),
+            report.max_date.as_deref().unwrap_or("-"),
+            report.undated_total
+        );
+        return Ok(());
+    }
+
     let listener = tokio::net::TcpListener::bind(cli.addr)
         .await
         .map_err(|error| format!("无法监听地址 {}：{error}", cli.addr))?;
@@ -144,5 +176,17 @@ mod tests {
         assert_eq!(short.database, Some(PathBuf::from("/tmp/short.sqlite3")));
         assert_eq!(long.addr, "127.0.0.1:8000".parse().unwrap());
         assert_eq!(long.database, Some(PathBuf::from("/tmp/long.sqlite3")));
+    }
+
+    #[test]
+    fn export_static_subcommand_parses_database_and_output() {
+        let cli = Cli::try_parse_from(["xindex", "export-static", "-d", "/tmp/lib.db", "-o", "/tmp/out-data"]).unwrap();
+        assert_eq!(cli.database, Some(PathBuf::from("/tmp/lib.db")));
+        match cli.command {
+            Some(CliCommand::ExportStatic { output }) => {
+                assert_eq!(output, PathBuf::from("/tmp/out-data"));
+            }
+            None => panic!("应解析出 export-static 子命令"),
+        }
     }
 }
