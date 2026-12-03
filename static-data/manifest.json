@@ -1,0 +1,1918 @@
+{
+  "min_date": "1892-10-28",
+  "max_date": "2029-01-01",
+  "min_year": 1892,
+  "max_year": 2029,
+  "years": [
+    {
+      "year": 1892,
+      "total": 3,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 3,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 3
+      }
+    },
+    {
+      "year": 1894,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1898,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1899,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1900,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1906,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1908,
+      "total": 3,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 3,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 3
+      }
+    },
+    {
+      "year": 1909,
+      "total": 4,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 4,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 4
+      }
+    },
+    {
+      "year": 1910,
+      "total": 7,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 7,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 7
+      }
+    },
+    {
+      "year": 1911,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1912,
+      "total": 4,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 4,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 4
+      }
+    },
+    {
+      "year": 1914,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1915,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1916,
+      "total": 12,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 12,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 12
+      }
+    },
+    {
+      "year": 1917,
+      "total": 15,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 15,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 15
+      }
+    },
+    {
+      "year": 1918,
+      "total": 15,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 15,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 15
+      }
+    },
+    {
+      "year": 1919,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1920,
+      "total": 2,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 2,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 2
+      }
+    },
+    {
+      "year": 1921,
+      "total": 4,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 4,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 4
+      }
+    },
+    {
+      "year": 1922,
+      "total": 2,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 2,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 2
+      }
+    },
+    {
+      "year": 1923,
+      "total": 3,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 3,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 3
+      }
+    },
+    {
+      "year": 1924,
+      "total": 4,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 4,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 4
+      }
+    },
+    {
+      "year": 1925,
+      "total": 1,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1
+      }
+    },
+    {
+      "year": 1926,
+      "total": 9,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 9,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 9
+      }
+    },
+    {
+      "year": 1927,
+      "total": 9,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 9,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 9
+      }
+    },
+    {
+      "year": 1928,
+      "total": 11,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 11,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 11
+      }
+    },
+    {
+      "year": 1929,
+      "total": 24,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 24,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 24
+      }
+    },
+    {
+      "year": 1930,
+      "total": 29,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 29,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 29
+      }
+    },
+    {
+      "year": 1931,
+      "total": 37,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 37,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 37
+      }
+    },
+    {
+      "year": 1932,
+      "total": 29,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 29,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 29
+      }
+    },
+    {
+      "year": 1933,
+      "total": 35,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 35,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 35
+      }
+    },
+    {
+      "year": 1934,
+      "total": 28,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 28,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 28
+      }
+    },
+    {
+      "year": 1935,
+      "total": 35,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 35,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 35
+      }
+    },
+    {
+      "year": 1936,
+      "total": 37,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 37,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 37
+      }
+    },
+    {
+      "year": 1937,
+      "total": 33,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 33,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 33
+      }
+    },
+    {
+      "year": 1938,
+      "total": 26,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 26,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 26
+      }
+    },
+    {
+      "year": 1939,
+      "total": 17,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 17,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 17
+      }
+    },
+    {
+      "year": 1940,
+      "total": 22,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 22,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 22
+      }
+    },
+    {
+      "year": 1941,
+      "total": 30,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 30,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 30
+      }
+    },
+    {
+      "year": 1942,
+      "total": 33,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 33,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 33
+      }
+    },
+    {
+      "year": 1943,
+      "total": 32,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 32,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 32
+      }
+    },
+    {
+      "year": 1944,
+      "total": 27,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 27,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 27
+      }
+    },
+    {
+      "year": 1945,
+      "total": 29,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 29,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 29
+      }
+    },
+    {
+      "year": 1946,
+      "total": 21,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 21,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 21
+      }
+    },
+    {
+      "year": 1947,
+      "total": 29,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 29,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 29
+      }
+    },
+    {
+      "year": 1948,
+      "total": 21,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 21,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 21
+      }
+    },
+    {
+      "year": 1949,
+      "total": 44,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 44,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 44
+      }
+    },
+    {
+      "year": 1950,
+      "total": 25,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 25,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 25
+      }
+    },
+    {
+      "year": 1951,
+      "total": 30,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 30,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 30
+      }
+    },
+    {
+      "year": 1952,
+      "total": 36,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 36,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 36
+      }
+    },
+    {
+      "year": 1953,
+      "total": 33,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 33,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 33
+      }
+    },
+    {
+      "year": 1954,
+      "total": 31,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 31,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 31
+      }
+    },
+    {
+      "year": 1955,
+      "total": 31,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 31,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 31
+      }
+    },
+    {
+      "year": 1956,
+      "total": 20,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 20,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 20
+      }
+    },
+    {
+      "year": 1957,
+      "total": 31,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 31,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 31
+      }
+    },
+    {
+      "year": 1958,
+      "total": 23,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 23,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 23
+      }
+    },
+    {
+      "year": 1959,
+      "total": 26,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 26,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 26
+      }
+    },
+    {
+      "year": 1960,
+      "total": 18,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 18,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 18
+      }
+    },
+    {
+      "year": 1961,
+      "total": 27,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 27,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 27
+      }
+    },
+    {
+      "year": 1962,
+      "total": 34,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 34,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 34
+      }
+    },
+    {
+      "year": 1963,
+      "total": 30,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 30,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 30
+      }
+    },
+    {
+      "year": 1964,
+      "total": 38,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 38,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 38
+      }
+    },
+    {
+      "year": 1965,
+      "total": 47,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 47,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 47
+      }
+    },
+    {
+      "year": 1966,
+      "total": 59,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 59,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 59
+      }
+    },
+    {
+      "year": 1967,
+      "total": 60,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 60,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 60
+      }
+    },
+    {
+      "year": 1968,
+      "total": 56,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 56,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 56
+      }
+    },
+    {
+      "year": 1969,
+      "total": 57,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 55,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 2,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 57
+      }
+    },
+    {
+      "year": 1970,
+      "total": 54,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 53,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 1,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 54
+      }
+    },
+    {
+      "year": 1971,
+      "total": 52,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 50,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 2,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 52
+      }
+    },
+    {
+      "year": 1972,
+      "total": 47,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 47,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 47
+      }
+    },
+    {
+      "year": 1973,
+      "total": 48,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 48,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 48
+      }
+    },
+    {
+      "year": 1974,
+      "total": 49,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 49,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 49
+      }
+    },
+    {
+      "year": 1975,
+      "total": 48,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 48,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 48
+      }
+    },
+    {
+      "year": 1976,
+      "total": 56,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 56,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 56
+      }
+    },
+    {
+      "year": 1977,
+      "total": 68,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 68,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 68
+      }
+    },
+    {
+      "year": 1978,
+      "total": 70,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 70,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 70
+      }
+    },
+    {
+      "year": 1979,
+      "total": 92,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 92,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 92
+      }
+    },
+    {
+      "year": 1980,
+      "total": 84,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 84,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 84
+      }
+    },
+    {
+      "year": 1981,
+      "total": 105,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 105,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 105
+      }
+    },
+    {
+      "year": 1982,
+      "total": 102,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 102,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 102
+      }
+    },
+    {
+      "year": 1983,
+      "total": 98,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 98,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 98
+      }
+    },
+    {
+      "year": 1984,
+      "total": 113,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 103,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 10,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 113
+      }
+    },
+    {
+      "year": 1985,
+      "total": 158,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 137,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 21,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 158
+      }
+    },
+    {
+      "year": 1986,
+      "total": 162,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 156,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 6,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 162
+      }
+    },
+    {
+      "year": 1987,
+      "total": 172,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 163,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 9,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 172
+      }
+    },
+    {
+      "year": 1988,
+      "total": 180,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 174,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 6,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 180
+      }
+    },
+    {
+      "year": 1989,
+      "total": 200,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 189,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 11,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 200
+      }
+    },
+    {
+      "year": 1990,
+      "total": 188,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 172,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 16,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 188
+      }
+    },
+    {
+      "year": 1991,
+      "total": 222,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 215,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 7,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 222
+      }
+    },
+    {
+      "year": 1992,
+      "total": 215,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 209,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 6,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 215
+      }
+    },
+    {
+      "year": 1993,
+      "total": 186,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 181,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 5,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 186
+      }
+    },
+    {
+      "year": 1994,
+      "total": 207,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 190,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 17,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 207
+      }
+    },
+    {
+      "year": 1995,
+      "total": 199,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 187,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 12,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 199
+      }
+    },
+    {
+      "year": 1996,
+      "total": 217,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 187,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 30,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 217
+      }
+    },
+    {
+      "year": 1997,
+      "total": 212,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 192,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 20,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 212
+      }
+    },
+    {
+      "year": 1998,
+      "total": 236,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 214,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 22,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 236
+      }
+    },
+    {
+      "year": 1999,
+      "total": 284,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 256,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 28,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 284
+      }
+    },
+    {
+      "year": 2000,
+      "total": 259,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 219,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 40,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 259
+      }
+    },
+    {
+      "year": 2001,
+      "total": 357,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 275,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 82,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 357
+      }
+    },
+    {
+      "year": 2002,
+      "total": 333,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 268,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 65,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 333
+      }
+    },
+    {
+      "year": 2003,
+      "total": 353,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 281,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 72,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 353
+      }
+    },
+    {
+      "year": 2004,
+      "total": 386,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 330,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 56,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 386
+      }
+    },
+    {
+      "year": 2005,
+      "total": 407,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 358,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 49,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 407
+      }
+    },
+    {
+      "year": 2006,
+      "total": 482,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 442,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 40,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 482
+      }
+    },
+    {
+      "year": 2007,
+      "total": 462,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 404,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 58,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 462
+      }
+    },
+    {
+      "year": 2008,
+      "total": 463,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 415,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 48,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 463
+      }
+    },
+    {
+      "year": 2009,
+      "total": 522,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 464,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 58,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 522
+      }
+    },
+    {
+      "year": 2010,
+      "total": 601,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 525,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 76,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 601
+      }
+    },
+    {
+      "year": 2011,
+      "total": 682,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 594,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 88,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 682
+      }
+    },
+    {
+      "year": 2012,
+      "total": 734,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 653,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 81,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 734
+      }
+    },
+    {
+      "year": 2013,
+      "total": 762,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 676,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 86,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 762
+      }
+    },
+    {
+      "year": 2014,
+      "total": 871,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 777,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 94,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 871
+      }
+    },
+    {
+      "year": 2015,
+      "total": 896,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 806,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 90,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 896
+      }
+    },
+    {
+      "year": 2016,
+      "total": 1054,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 965,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 89,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1054
+      }
+    },
+    {
+      "year": 2017,
+      "total": 1077,
+      "collected": 1,
+      "progress_sum": 1.0,
+      "safe_total": 969,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 108,
+      "nsfw_collected": 1,
+      "nsfw_progress_sum": 1.0,
+      "by_kind": {
+        "show": 1077
+      }
+    },
+    {
+      "year": 2018,
+      "total": 1033,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 915,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 118,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1033
+      }
+    },
+    {
+      "year": 2019,
+      "total": 1018,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 876,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 142,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1018
+      }
+    },
+    {
+      "year": 2020,
+      "total": 971,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 847,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 124,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 971
+      }
+    },
+    {
+      "year": 2021,
+      "total": 1080,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 967,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 113,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1080
+      }
+    },
+    {
+      "year": 2022,
+      "total": 1164,
+      "collected": 1,
+      "progress_sum": 1.0,
+      "safe_total": 1023,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 141,
+      "nsfw_collected": 1,
+      "nsfw_progress_sum": 1.0,
+      "by_kind": {
+        "show": 1164
+      }
+    },
+    {
+      "year": 2023,
+      "total": 1224,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1094,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 130,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1224
+      }
+    },
+    {
+      "year": 2024,
+      "total": 1139,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 1043,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 96,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1139
+      }
+    },
+    {
+      "year": 2025,
+      "total": 1049,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 979,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 70,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 1049
+      }
+    },
+    {
+      "year": 2026,
+      "total": 733,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 696,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 37,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 733
+      }
+    },
+    {
+      "year": 2027,
+      "total": 14,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 14,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 14
+      }
+    },
+    {
+      "year": 2028,
+      "total": 2,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 2,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 2
+      }
+    },
+    {
+      "year": 2029,
+      "total": 2,
+      "collected": 0,
+      "progress_sum": 0.0,
+      "safe_total": 2,
+      "safe_collected": 0,
+      "safe_progress_sum": 0.0,
+      "nsfw_total": 0,
+      "nsfw_collected": 0,
+      "nsfw_progress_sum": 0.0,
+      "by_kind": {
+        "show": 2
+      }
+    }
+  ],
+  "undated": {
+    "total": 5003,
+    "safe_total": 4967,
+    "nsfw_total": 36
+  }
+}
