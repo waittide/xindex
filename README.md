@@ -10,7 +10,8 @@
 
 ## 功能
 
-- 七种数据类型（小说、小说集合、电影、电影系列、剧集、剧集系列、单集）的增删改查。
+- **发布日历视图（默认首页）**：覆盖库内全部带发布日期的小说、电影与剧集，默认展示今年，支持按剩余空间自适应全年/单月布局、NSFW 三态筛选（全部 / 过滤 / 仅）及黑白 → 原色整理进度可视化；在本地前后端模式下可直接于日历内增删改资源与管理单集，亦可编译为只读静态网页部署至 GitHub Pages。
+- 七种数据类型（小说、小说集合、电影、电影系列、剧集、剧集系列、单集）的增删改查（小说支持 `date` 发布日期字段）。
 - 列表搜索（`q`）、年份筛选、服务端分页。
 - 外部服务代理，由后端发起请求以避免浏览器 CORS 限制：
   - 翻译：内嵌 LLM（OpenAI 兼容接口）+ 插件（MyMemory / Google2 / DeepL）；
@@ -23,8 +24,8 @@
 | 层 | 技术 |
 |---|---|
 | 后端 | Rust（edition 2024，nightly）、axum、rusqlite（bundled）、rust-embed、reqwest |
-| 前端 | Vue 3、Vite、TypeScript、`@catppuccin/palette`、vue-router、vue-sonner |
-| 构建 | `cargo`（workspace：宿主 + 插件二进制）+ `bun`（`build.rs` 自动构建前端并嵌入宿主） |
+| 前端 | Vue 3、Vite、TypeScript、Tailwind CSS v4、shadcn-vue（Reka UI）、`@catppuccin/palette`、vue-router、vue-sonner |
+| 构建 | `cargo`（workspace：宿主 + 插件二进制）+ `pnpm`（`build.rs` 自动构建前端并嵌入宿主） |
 
 ## 快速开始
 
@@ -38,7 +39,7 @@ cargo run --release
 ### 命令行参数
 
 ```
-xindex [选项]
+xindex [选项] [子命令]
 
 选项：
   -a, --addr <主机:端口>  后端监听地址（默认：127.0.0.1:6543）
@@ -46,17 +47,21 @@ xindex [选项]
   -P, --plugin <路径>     插件可执行文件或插件目录（可重复；默认扫描宿主所在目录）
   -h, --help              显示帮助信息
   -V, --version           显示版本信息
+
+子命令：
+  export-static           导出静态日历站点所需的按年 JSON 数据（默认输出至 ./static-data）
 ```
 
 示例：
 
 ```sh
 ./target/release/xindex -a 127.0.0.1:8000 -d /path/to/index.db
+./target/release/xindex export-static -d /path/to/index.db -o static-data
 ```
 
 ## 从源码构建
 
-构建依赖：Rust nightly（见 `rust-toolchain.toml`）与 [bun](https://bun.sh)（构建时用于编译前端）。
+构建依赖：Rust nightly（见 `rust-toolchain.toml`）与 [pnpm](https://pnpm.io)（构建时用于编译前端）。
 
 ```sh
 # 前端由 build.rs 自动构建并嵌入宿主二进制
@@ -82,6 +87,8 @@ GET/PUT/DELETE  /api/shows/{id}              /api/show-collections/{id}
 GET/POST        /api/episodes
 GET/PUT/DELETE  /api/episodes/{id}
 
+GET             /api/calendar/meta           日历全局年份跨度与汇总
+GET             /api/calendar/{year}         指定年份的日历资源与整理进度
 GET             /api/stats                   /api/health
 GET             /api/providers               provider 注册表（内嵌 + 插件，供设置界面渲染）
 POST            /api/translate               翻译代理（provider 见注册表：openai | mymemory | google2 | deepl）
@@ -126,12 +133,13 @@ GET             /api/metadata/search         元数据搜索（source 见注册�
 ```text
 xindex/
 ├── Cargo.toml                  # cargo workspace（宿主 + 插件）
-├── build.rs                    # 构建时用 bun 构建前端并嵌入宿主
+├── build.rs                    # 构建时用 pnpm 构建前端并嵌入宿主
 ├── rust-toolchain.toml
 ├── rustfmt.toml
 ├── src/                        # Rust 后端（宿主）
 │   ├── main.rs                 # CLI 与服务器启动
 │   ├── api.rs                  # axum 路由与静态文件托管
+│   ├── calendar.rs             # 日历整理进度聚合与静态 JSON 导出
 │   ├── plugins.rs              # 插件运行时：发现/握手/签名/调用/回收
 │   ├── proxy.rs                # 内嵌 LLM 翻译 + provider 路由
 │   ├── models.rs               # 七种数据模型
@@ -155,11 +163,16 @@ xindex/
 cargo run
 
 # 前端（开发服务器，/api 代理到 http://127.0.0.1:6543）
-cd web && bun run dev
+cd web && pnpm run dev
+
+# 静态日历站（导出数据 + 静态预览 / 构建）
+cargo run -- export-static -d /path/to/index.db -o static-data
+cd web && pnpm run dev:static
+cd web && pnpm run build:static
 
 # 测试与格式化
-cd web && bun run test        # vitest
-cd web && bun run format      # oxfmt
+cd web && pnpm run test       # vitest
+cd web && pnpm run format     # oxfmt
 
 # 插件（workspace 成员，随宿主一起构建到 target/{debug,release}/）
 cargo test                     # 宿主 + 插件协议 + 两个插件二进制
