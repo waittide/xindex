@@ -49,13 +49,14 @@ xindex [选项] [子命令]
   -V, --version           显示版本信息
 
 子命令：
+  serve                   启动后端 HTTP 服务（省略子命令时的默认行为）
   export-static           导出静态日历站点所需的按年 JSON 数据（默认输出至 ./static-data）
 ```
 
 示例：
 
 ```sh
-./target/release/xindex -a 127.0.0.1:8000 -d /path/to/index.db
+./target/release/xindex serve -a 127.0.0.1:8000 -d /path/to/index.db
 ./target/release/xindex export-static -d /path/to/index.db -o static-data
 ```
 
